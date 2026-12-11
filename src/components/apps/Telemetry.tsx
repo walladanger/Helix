@@ -9,7 +9,8 @@ import {
 } from "recharts";
 import { Button } from "@/components/ui/button";
 import { runBench } from "@/lib/llm/client-bench";
-import { gpuMeta } from "@/lib/models";
+import { gpuMeta, resolvePrice } from "@/lib/models";
+import { ProviderBadge } from "./ProviderBadge";
 import { kvCacheBytes, peakVramBytes, smEfficiency } from "@/lib/hardware";
 import { useDesk } from "@/lib/store";
 import { fmtBytes, fmtMs, fmtPct, fmtTps, fmtUsd } from "@/lib/utils";
@@ -20,7 +21,7 @@ const PROBE =
 
 const TIP = {
   background: "var(--color-mica)",
-  border: "1px solid rgb(255 255 255 / 0.1)",
+  border: "1px solid var(--color-hairline)",
   borderRadius: 8,
   fontSize: 12,
 };
@@ -50,8 +51,9 @@ export function TelemetryApp() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold tracking-tight">LLM telemetry</h2>
-          <p className="mt-0.5 text-sm text-muted">
-            Live speed, memory, quality, and cost for {settings.model}
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+            Live speed, memory, quality, and cost for
+            <ProviderBadge provider={settings.provider} model={settings.model} />
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -83,7 +85,7 @@ export function TelemetryApp() {
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chart} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                <CartesianGrid stroke="rgb(243 244 246 / 0.06)" vertical={false} />
+                <CartesianGrid stroke="var(--color-chart-grid)" vertical={false} />
                 <XAxis dataKey="i" hide />
                 <YAxis hide />
                 <Tooltip contentStyle={TIP} labelFormatter={(v) => `Run ${String(v)}`} />
@@ -182,7 +184,9 @@ async function probe() {
   try {
     const metrics = await runBench({
       prompt: PROBE,
+      provider: settings.provider,
       model: settings.model,
+      price: resolvePrice(settings, settings.prices),
       maxTokens: 80,
       live: {
         onToken: (piece) => {

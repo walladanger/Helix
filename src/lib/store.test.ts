@@ -13,7 +13,7 @@ global.localStorage = {
 
 // We must import dynamically to ensure global.localStorage is mocked
 // before the zustand persist middleware executes synchronously
-const { useDesk, APP_TITLE } = await import("./store.ts");
+const { useDesk, APP_TITLE, migratePersisted } = await import("./store.ts");
 import type { AppId, BenchMetrics, HostSnapshot, QualityScores } from "./types.ts";
 
 describe("Store", () => {
@@ -196,6 +196,7 @@ describe("Store", () => {
       const mockMetric = {
         id: "m1",
         at: 100,
+        provider: "xai",
         model: "grok-2",
         promptChars: 10,
         outputText: "hello",
@@ -229,7 +230,8 @@ describe("Store", () => {
     it("sets quality", () => {
       const qs: QualityScores = {
         at: 100,
-        model: "grok-2" as QualityScores["model"],
+        provider: "xai",
+        model: "grok-2",
         mmlu: 85,
         gsm8k: 90,
         humanEval: 75,
@@ -284,6 +286,7 @@ describe("Store", () => {
       const mockMetric = {
         id: "m1",
         at: 100,
+        provider: "xai",
         model: "grok-2",
         promptChars: 10,
         outputText: "hello",
@@ -306,6 +309,99 @@ describe("Store", () => {
       assert.equal(state.history.length, 0);
       assert.equal(state.quality, null);
       assert.equal(state.notice, "History cleared");
+    });
+  });
+
+  describe("provider usage", () => {
+    it("starts with every provider at zero", () => {
+      const usage = useDesk.getState().usage;
+      for (const id of ["xai", "openai", "openrouter", "groq", "custom", "anthropic", "gemini"]) {
+        assert.deepEqual(usage[id as keyof typeof usage], {
+          calls: 0,
+          inputTokens: 0,
+          outputTokens: 0,
+          costUsd: 0,
+          unpricedCalls: 0,
+        });
+      }
+    });
+
+    it("records priced and unpriced calls per provider", () => {
+      const { recordUsage } = useDesk.getState();
+      recordUsage("anthropic", { inputTokens: 100, outputTokens: 40, costUsd: 0.002 });
+      recordUsage("anthropic", { inputTokens: 50, outputTokens: 10, costUsd: null });
+      const a = useDesk.getState().usage.anthropic;
+      assert.equal(a.calls, 2);
+      assert.equal(a.inputTokens, 150);
+      assert.equal(a.outputTokens, 50);
+      assert.equal(a.costUsd, 0.002);
+      assert.equal(a.unpricedCalls, 1);
+      assert.equal(useDesk.getState().usage.gemini.calls, 0);
+    });
+
+    it("pushRun feeds the usage tracker", () => {
+      useDesk.getState().pushRun({
+        id: "r",
+        at: 1,
+        provider: "gemini",
+        model: "gemini-3.8-flash",
+        promptChars: 4,
+        outputText: "hi",
+        ttftMs: 10,
+        tpotMs: 1,
+        outputTps: 1,
+        promptTps: 1,
+        totalMs: 20,
+        promptTokens: 7,
+        completionTokens: 3,
+        cachedTokens: 0,
+        cacheHitPct: 0,
+        costUsd: null,
+        entropyBpc: null,
+      });
+      const g = useDesk.getState().usage.gemini;
+      assert.equal(g.calls, 1);
+      assert.equal(g.inputTokens + g.outputTokens, 10);
+      assert.equal(g.unpricedCalls, 1);
+    });
+
+    it("ignores unknown providers and resets", () => {
+      useDesk.getState().recordUsage("nope" as never, { inputTokens: 1, outputTokens: 1, costUsd: 1 });
+      assert.equal(Object.keys(useDesk.getState().usage).includes("nope"), false);
+      useDesk.getState().recordUsage("xai", { inputTokens: 1, outputTokens: 1, costUsd: 1 });
+      useDesk.getState().resetUsage();
+      assert.equal(useDesk.getState().usage.xai.calls, 0);
+    });
+  });
+
+  describe("migratePersisted", () => {
+    it("tags version-0 saves with the xAI provider and adds new settings", () => {
+      const migrated = migratePersisted(
+        {
+          settings: { model: "grok-4.7", gpu: "h200", kwhUsd: 0.2, carbonGPerKwh: 100 },
+          history: [{ id: "a", model: "grok-4.7", costUsd: 0.1 }],
+          quality: { model: "grok-4.7", mmlu: 0.5 },
+        },
+        0,
+      ) as {
+        settings: Record<string, unknown>;
+        history: Record<string, unknown>[];
+        quality: Record<string, unknown>;
+        usage: Record<string, unknown>;
+      };
+      assert.equal(migrated.settings.provider, "xai");
+      assert.equal(migrated.settings.model, "grok-4.7");
+      assert.equal(migrated.settings.gpu, "h200");
+      assert.equal(migrated.settings.theme, "system");
+      assert.deepEqual(migrated.settings.prices, {});
+      assert.equal(migrated.history[0].provider, "xai");
+      assert.equal(migrated.quality.provider, "xai");
+      assert.ok(migrated.usage.anthropic);
+    });
+
+    it("leaves current-version saves alone", () => {
+      const state = { settings: { provider: "gemini", model: "x" } };
+      assert.equal(migratePersisted(state, 1), state);
     });
   });
 });

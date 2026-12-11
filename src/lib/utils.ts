@@ -42,6 +42,16 @@ export function fmtNum(n: number | null | undefined, digits = 1) {
   return n.toLocaleString(undefined, { maximumFractionDigits: digits });
 }
 
+/** 950 → "950", 12_400 → "12.4K", 3_200_000 → "3.2M". */
+export function fmtCompact(n: number | null | undefined) {
+  if (n == null || !Number.isFinite(n)) return "—";
+  const abs = Math.abs(n);
+  if (abs < 1000) return `${Math.round(n)}`;
+  if (abs < 1e6) return `${(n / 1e3).toFixed(abs < 1e4 ? 1 : 0)}K`;
+  if (abs < 1e9) return `${(n / 1e6).toFixed(abs < 1e7 ? 1 : 0)}M`;
+  return `${(n / 1e9).toFixed(1)}B`;
+}
+
 export function fmtPct(n: number | null | undefined) {
   if (n == null || !Number.isFinite(n)) return "—";
   return `${n.toFixed(0)}%`;

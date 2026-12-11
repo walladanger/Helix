@@ -1,7 +1,35 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { AppId, BenchMetrics, HostSnapshot, QualityScores, Settings, WinState } from "./types";
+import type {
+  AppId,
+  BenchMetrics,
+  HostSnapshot,
+  ProviderUsage,
+  QualityScores,
+  Settings,
+  WinState,
+} from "./types";
 import { DEFAULT_MODEL } from "./models.ts";
+import { isProviderId, PROVIDERS, type ProviderId, type ProviderStatus } from "./providers.ts";
+
+export function emptyUsage(): Record<ProviderId, ProviderUsage> {
+  return Object.fromEntries(
+    PROVIDERS.map((p) => [
+      p.id,
+      { calls: 0, inputTokens: 0, outputTokens: 0, costUsd: 0, unpricedCalls: 0 },
+    ]),
+  ) as Record<ProviderId, ProviderUsage>;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  provider: DEFAULT_MODEL.provider,
+  model: DEFAULT_MODEL.model,
+  gpu: "h100",
+  kwhUsd: 0.14,
+  carbonGPerKwh: 385,
+  theme: "system",
+  prices: {},
+};
 
 const DEFAULTS: Record<AppId, Omit<WinState, "z" | "minimized" | "maximized">> = {
   telemetry: { id: "telemetry", x: 124, y: 28, w: 900, h: 600 },
@@ -39,6 +67,11 @@ type DesktopState = {
   liveError: string | null;
   host: HostSnapshot | null;
   notice: string | null;
+  usage: Record<ProviderId, ProviderUsage>;
+  /** Which providers the server has keys for; null until loaded. */
+  providerStatus: ProviderStatus[] | null;
+  /** Model ids loaded from each provider's live list. */
+  liveModels: Partial<Record<ProviderId, string[]>>;
   openApp: (id: AppId) => void;
   closeApp: (id: AppId) => void;
   focusApp: (id: AppId) => void;
@@ -57,6 +90,13 @@ type DesktopState = {
   setHost: (h: HostSnapshot) => void;
   setNotice: (n: string | null) => void;
   clearHistory: () => void;
+  recordUsage: (
+    provider: ProviderId,
+    u: { inputTokens: number; outputTokens: number; costUsd: number | null },
+  ) => void;
+  resetUsage: () => void;
+  setProviderStatus: (s: ProviderStatus[]) => void;
+  setLiveModels: (provider: ProviderId, models: string[]) => void;
 };
 
 function bump(win: WinState, z: number): WinState {
@@ -73,12 +113,7 @@ export const useDesk = create<DesktopState>()(
       asleep: false,
       search: "",
       zTop: 20,
-      settings: {
-        model: DEFAULT_MODEL,
-        gpu: "h100",
-        kwhUsd: 0.14,
-        carbonGPerKwh: 385,
-      },
+      settings: DEFAULT_SETTINGS,
       history: [],
       quality: null,
       liveText: "",
@@ -86,6 +121,9 @@ export const useDesk = create<DesktopState>()(
       liveError: null,
       host: null,
       notice: null,
+      usage: emptyUsage(),
+      providerStatus: null,
+      liveModels: {},
       openApp: (id) => {
         const { windows, zTop } = get();
         const existing = windows.find((w) => w.id === id);
@@ -161,11 +199,17 @@ export const useDesk = create<DesktopState>()(
       setAsleep: (v) => set({ asleep: v, startOpen: false, flyout: "none" }),
       setSearch: (v) => set({ search: v }),
       patchSettings: (p) => set({ settings: { ...get().settings, ...p } }),
-      pushRun: (m) =>
+      pushRun: (m) => {
         set({
           history: [m, ...get().history].slice(0, 40),
           notice: `Probe complete · ${m.outputTps.toFixed(1)} t/s · TTFT ${Math.round(m.ttftMs)} ms`,
-        }),
+        });
+        get().recordUsage(m.provider, {
+          inputTokens: m.promptTokens,
+          outputTokens: m.completionTokens,
+          costUsd: m.costUsd,
+        });
+      },
       setQuality: (q) => set({ quality: q }),
       setLive: (p) =>
         set({
@@ -176,15 +220,78 @@ export const useDesk = create<DesktopState>()(
       setHost: (h) => set({ host: h }),
       setNotice: (n) => set({ notice: n }),
       clearHistory: () => set({ history: [], quality: null, notice: "History cleared" }),
+      recordUsage: (provider, u) => {
+        if (!isProviderId(provider)) return;
+        const usage = get().usage;
+        const prev = usage[provider] ?? emptyUsage()[provider];
+        set({
+          usage: {
+            ...usage,
+            [provider]: {
+              calls: prev.calls + 1,
+              inputTokens: prev.inputTokens + Math.max(0, u.inputTokens),
+              outputTokens: prev.outputTokens + Math.max(0, u.outputTokens),
+              costUsd: prev.costUsd + (u.costUsd ?? 0),
+              unpricedCalls: prev.unpricedCalls + (u.costUsd == null ? 1 : 0),
+            },
+          },
+        });
+      },
+      resetUsage: () => set({ usage: emptyUsage(), notice: "Usage reset" }),
+      setProviderStatus: (providerStatus) => set({ providerStatus }),
+      setLiveModels: (provider, models) =>
+        set({ liveModels: { ...get().liveModels, [provider]: models } }),
     }),
     {
       name: "helix-desk-v1",
+      version: 1,
       skipHydration: true,
       partialize: (s) => ({
         settings: s.settings,
         history: s.history,
         quality: s.quality,
+        usage: s.usage,
       }),
+      migrate: (persisted, version) => migratePersisted(persisted, version),
+      // Fill fields added in later versions so older saves stay valid.
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<DesktopState>;
+        return {
+          ...current,
+          ...p,
+          settings: { ...DEFAULT_SETTINGS, ...p.settings },
+          usage: { ...emptyUsage(), ...p.usage },
+        };
+      },
     },
   ),
 );
+
+type PersistedShape = {
+  settings?: Partial<Settings> & { model?: string };
+  history?: (Partial<BenchMetrics> & { model?: string })[];
+  quality?: (Partial<QualityScores> & { model?: string }) | null;
+  usage?: Record<string, ProviderUsage>;
+};
+
+/**
+ * v0 saves predate provider support: every model was an xAI model and
+ * every run was priced. Tag them with the xAI provider.
+ */
+export function migratePersisted(persisted: unknown, version: number): unknown {
+  const state = (persisted ?? {}) as PersistedShape;
+  if (version >= 1) return state;
+  const legacyProvider = (p: unknown): ProviderId => (isProviderId(p) ? p : "xai");
+  return {
+    ...state,
+    settings: {
+      ...DEFAULT_SETTINGS,
+      ...state.settings,
+      provider: legacyProvider(state.settings?.provider),
+      model: state.settings?.model || DEFAULT_SETTINGS.model,
+    },
+    history: (state.history ?? []).map((h) => ({ ...h, provider: legacyProvider(h.provider) })),
+    quality: state.quality ? { ...state.quality, provider: legacyProvider(state.quality.provider) } : null,
+    usage: emptyUsage(),
+  };
+}

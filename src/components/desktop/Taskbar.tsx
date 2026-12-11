@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import { APPS, appMeta } from "./apps-meta";
 import { HelixMark } from "./HelixMark";
+import { UsageDonut, UsageMiniRing, UsageTable } from "@/components/usage/UsageDonut";
 import { useDesk } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -95,16 +96,21 @@ export function Taskbar({ now }: { now: Date }) {
         <div className="ml-auto flex items-center pl-2">
           <button
             type="button"
+            aria-label="Provider usage and system status"
+            aria-expanded={flyout === "tray"}
             onClick={() => setFlyout(flyout === "tray" ? "none" : "tray")}
             className={cn(
-              "hidden h-10 rounded-sm px-2 text-left sm:block",
+              "flex h-11 items-center gap-2 rounded-sm px-2 text-left md:h-10",
               flyout === "tray" ? "bg-ink/12" : "hover:bg-ink/10",
             )}
           >
-            <div className="font-mono text-xs tabular leading-tight text-ink">
-              {last ? `${last.outputTps.toFixed(0)} t/s` : "idle"}
-            </div>
-            <div className="text-xs text-faint">{notice ? "notice" : "GPU est."}</div>
+            <UsageMiniRing />
+            <span className="hidden sm:block">
+              <span className="block font-mono text-xs tabular leading-tight text-ink">
+                {last ? `${last.outputTps.toFixed(0)} t/s` : "idle"}
+              </span>
+              <span className="block text-xs text-faint">{notice ? "notice" : "usage"}</span>
+            </span>
           </button>
           <button
             type="button"
@@ -147,7 +153,15 @@ function TrayFlyout() {
   const notice = useDesk((s) => s.notice);
   const setNotice = useDesk((s) => s.setNotice);
   return (
-    <div className="absolute right-16 bottom-[calc(100%+8px)] w-72 rounded-md bg-mica p-4 shadow-[var(--shadow-window)]">
+    <div className="absolute right-2 bottom-[calc(100%+8px)] w-[min(22rem,calc(100vw-1.5rem))] rounded-md bg-mica p-4 shadow-[var(--shadow-window)] md:right-16">
+      <p className="text-sm font-medium">Provider usage</p>
+      <div className="mt-3">
+        <UsageDonut />
+      </div>
+      <div className="mt-3">
+        <UsageTable />
+      </div>
+      <div className="my-3 h-px bg-hairline" />
       <p className="text-sm font-medium">System</p>
       <p className="mt-2 text-xs leading-relaxed text-muted">
         {notice ?? "No alerts. Run a probe to fill telemetry."}

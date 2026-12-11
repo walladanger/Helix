@@ -3,9 +3,12 @@ import { APPS } from "./apps-meta";
 import { StartMenu } from "./StartMenu";
 import { Taskbar } from "./Taskbar";
 import { WindowFrame } from "./Window";
+import { UsageDonut } from "@/components/usage/UsageDonut";
 import { sampleHost } from "@/lib/host-metrics";
 import { useDesk } from "@/lib/store";
-import { cn } from "@/lib/utils";
+import { useThemeSync } from "@/lib/use-theme-sync";
+import { usageByFamily } from "@/lib/usage";
+import { cn, fmtUsd } from "@/lib/utils";
 
 export function Desktop() {
   const windows = useDesk((s) => s.windows);
@@ -18,6 +21,7 @@ export function Desktop() {
   const setHost = useDesk((s) => s.setHost);
   const [now, setNow] = useState(() => new Date());
   const hasOpen = windows.some((w) => !w.minimized);
+  useThemeSync();
 
   useEffect(() => {
     void useDesk.persist.rehydrate();
@@ -50,7 +54,7 @@ export function Desktop() {
         className="absolute inset-0 size-full object-cover"
         crossOrigin="anonymous"
       />
-      <div className="absolute inset-0 bg-dusk/30" />
+      <div className="absolute inset-0 bg-scrim/30" />
 
       <div
         data-desktop
@@ -75,9 +79,9 @@ export function Desktop() {
               key={app.id}
               type="button"
               onClick={() => openApp(app.id)}
-              className="flex w-20 flex-col items-center gap-1 rounded-sm px-1 py-2 text-ink hover:bg-ink/10 max-tab:w-auto"
+              className="flex w-20 flex-col items-center gap-1 rounded-sm px-1 py-2 text-on-photo hover:bg-on-photo/10 max-tab:w-auto"
             >
-              <span className="flex size-11 items-center justify-center rounded-sm bg-mica/80 shadow-[0_0_0_1px_rgb(255_255_255/0.08)] backdrop-blur-md">
+              <span className="flex size-11 items-center justify-center rounded-sm bg-mica/80 text-ink shadow-[var(--shadow-icon)] backdrop-blur-md">
                 <app.icon className="size-5" strokeWidth={1.6} />
               </span>
               <span className="line-clamp-2 text-center text-xs font-medium leading-tight drop-shadow-[0_1px_2px_rgb(0_0_0/0.8)]">
@@ -87,9 +91,14 @@ export function Desktop() {
           ))}
         </nav>
 
-        {windows.map((win) => (
-          <WindowFrame key={win.id} win={win} />
-        ))}
+        <UsageWidget />
+
+        {/* Windows live in the work area; from lg up it stops short of the docked usage widget. */}
+        <div data-workarea className="pointer-events-none absolute inset-0 overflow-hidden lg:right-[19.5rem]">
+          {windows.map((win) => (
+            <WindowFrame key={win.id} win={win} />
+          ))}
+        </div>
       </div>
 
       {startOpen ? (
@@ -109,15 +118,39 @@ export function Desktop() {
       {asleep ? (
         <button
           type="button"
-          className="absolute inset-0 z-50 flex flex-col items-center justify-end bg-dusk/55 pb-24 text-center backdrop-blur-[2px]"
+          className="absolute inset-0 z-50 flex flex-col items-center justify-end bg-scrim/55 pb-24 text-center text-on-photo backdrop-blur-[2px]"
           onClick={() => setAsleep(false)}
         >
           <div className="font-mono text-6xl tabular tracking-tight drop-shadow-[0_2px_12px_rgb(0_0_0/0.6)]">
             {now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
           </div>
-          <div className="mt-2 text-sm text-ink/80">Click to wake Helix</div>
+          <div className="mt-2 text-sm text-on-photo/80">Click to wake Helix</div>
         </button>
       ) : null}
     </div>
+  );
+}
+
+/** Pinned to the desktop: token share across all three provider families. */
+function UsageWidget() {
+  const usage = useDesk((s) => s.usage);
+  const rows = usageByFamily(usage);
+  const calls = rows.reduce((a, r) => a + r.calls, 0);
+  const spend = rows.reduce((a, r) => a + r.costUsd, 0);
+  const unpriced = rows.reduce((a, r) => a + r.unpricedCalls, 0);
+  return (
+    <section
+      aria-label="Provider usage"
+      className="absolute top-3 right-3 z-10 hidden w-72 rounded-md bg-mica/85 p-3 text-ink shadow-[var(--shadow-window)] backdrop-blur-md lg:block"
+    >
+      <div className="mb-2 flex items-baseline justify-between gap-2">
+        <h2 className="text-sm font-medium">Provider usage</h2>
+        <span className="text-xs text-faint">tokens, this device</span>
+      </div>
+      <UsageDonut compact />
+      <p className="mt-2 font-mono text-xs tabular text-muted">
+        {calls} calls · {calls === unpriced ? "spend —" : `${fmtUsd(spend)}${unpriced ? "+" : ""}`}
+      </p>
+    </section>
   );
 }

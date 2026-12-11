@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { runEvalSuite, type EvalResult } from "@/lib/llm/eval";
+import { resolvePrice } from "@/lib/models";
 import { useDesk } from "@/lib/store";
 import { fmtPct, fmtUsd } from "@/lib/utils";
 import type { QualityScores } from "@/lib/types";
+import { ProviderBadge } from "./ProviderBadge";
 import { Note, Section, Tile } from "./shared";
 
 const SUITES: { id: "mmlu" | "gsm8k" | "humaneval" | "rag"; title: string; blurb: string }[] = [
@@ -25,11 +27,23 @@ export function EvalApp() {
     setBusy(suite);
     setError(null);
     try {
-      const result = await runEvalSuite({ data: { suite, model: settings.model } });
+      const result = await runEvalSuite({
+        data: {
+          suite,
+          provider: settings.provider,
+          model: settings.model,
+          price: resolvePrice(settings, settings.prices),
+        },
+      });
       if (!result.ok) {
         setError(result.error);
         return;
       }
+      useDesk.getState().recordUsage(result.provider, {
+        inputTokens: result.tokens.input,
+        outputTokens: result.tokens.output,
+        costUsd: result.costUsd,
+      });
       applyQuality(result);
       setLog((l) => [
         `${result.suite}: ${result.passed}/${result.total} · ${fmtPct(result.score * 100)} · ${fmtUsd(result.costUsd)}`,
@@ -50,6 +64,9 @@ export function EvalApp() {
         <p className="mt-0.5 text-sm text-muted">
           Compact, user-started slices — not the full public leaderboards. Each click is one API round.
         </p>
+        <div className="mt-2">
+          <ProviderBadge provider={settings.provider} model={settings.model} />
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -119,9 +136,13 @@ export function EvalApp() {
 }
 
 function applyQuality(result: Extract<EvalResult, { ok: true }>) {
-  const prev = useDesk.getState().quality;
+  const stored = useDesk.getState().quality;
+  // Scores from a different model are not mixed into this one's card.
+  const prev =
+    stored && stored.provider === result.provider && stored.model === result.model ? stored : null;
   const next: QualityScores = {
     at: Date.now(),
+    provider: result.provider,
     model: result.model,
     mmlu: prev?.mmlu ?? null,
     gsm8k: prev?.gsm8k ?? null,

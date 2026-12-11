@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { runBench } from "@/lib/llm/client-bench";
+import { resolvePrice } from "@/lib/models";
 import { useDesk } from "@/lib/store";
 import { fmtMs, fmtNum, fmtPct, fmtTps, fmtUsd } from "@/lib/utils";
+import { ProviderBadge } from "./ProviderBadge";
 import { Note, Section, Tile } from "./shared";
 
 const PRESETS = [
@@ -40,8 +42,11 @@ export function BenchApp() {
       <div>
         <h2 className="text-lg font-semibold tracking-tight">Bench Lab</h2>
         <p className="mt-0.5 text-sm text-muted">
-          Stream a prompt against {settings.model}. TTFT, TPOT, and t/s are measured on the server.
+          Stream a prompt and measure TTFT, TPOT, and t/s on the server.
         </p>
+        <div className="mt-2">
+          <ProviderBadge provider={settings.provider} model={settings.model} />
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -92,6 +97,12 @@ export function BenchApp() {
       </div>
 
       {liveError ? <p className="text-sm text-bad">{liveError}</p> : null}
+      {last?.requestedModel ? (
+        <Note>
+          {last.requestedModel} declined the last prompt, so the provider answered with{" "}
+          {last.model}. Its numbers are shown below.
+        </Note>
+      ) : null}
 
       <Section title="Stream">
         <pre className="win-scroll max-h-40 overflow-auto whitespace-pre-wrap rounded-md bg-dusk px-3 py-2.5 font-mono text-xs leading-relaxed text-ink/90">
@@ -110,7 +121,11 @@ export function BenchApp() {
             value={`${fmtNum(last.promptTokens, 0)} → ${fmtNum(last.completionTokens, 0)}`}
             hint={`cache hit ${fmtPct(last.cacheHitPct)}`}
           />
-          <Tile label="Cost" value={fmtUsd(last.costUsd)} />
+          <Tile
+            label="Cost"
+            value={fmtUsd(last.costUsd)}
+            hint={last.costUsd == null ? "pricing not set" : undefined}
+          />
         </div>
       ) : (
         <Note>
@@ -129,7 +144,9 @@ async function run(prompt: string, maxTokens: number) {
   try {
     const metrics = await runBench({
       prompt,
+      provider: settings.provider,
       model: settings.model,
+      price: resolvePrice(settings, settings.prices),
       maxTokens,
       live: {
         onToken: (piece) => setLive({ text: useDesk.getState().liveText + piece }),

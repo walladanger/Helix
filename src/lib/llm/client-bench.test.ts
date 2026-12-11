@@ -43,6 +43,7 @@ describe("runBench", () => {
 
     const metrics = await runBench({
       prompt: "test prompt",
+      provider: "xai",
       model: "grok-4.5",
       live: {
         onToken: (t) => tokens.push(t),
@@ -81,6 +82,7 @@ describe("runBench", () => {
     let startModel = "";
     await runBench({
       prompt: "test",
+      provider: "xai",
       model: "grok-4.5",
       live: {
         onToken: () => {},
@@ -103,7 +105,7 @@ describe("runBench", () => {
     };
 
     await assert.rejects(
-      runBench({ prompt: "test", model: "grok-4.5" }),
+      runBench({ prompt: "test", provider: "xai", model: "grok-4.5" }),
       (err: Error) => err.message === "Bad Request"
     );
   });
@@ -120,7 +122,7 @@ describe("runBench", () => {
     };
 
     await assert.rejects(
-      runBench({ prompt: "test", model: "grok-4.5" }),
+      runBench({ prompt: "test", provider: "xai", model: "grok-4.5" }),
       (err: Error) => err.message === "HTTP 500"
     );
   });
@@ -134,7 +136,7 @@ describe("runBench", () => {
     };
 
     await assert.rejects(
-      runBench({ prompt: "test", model: "grok-4.5" }),
+      runBench({ prompt: "test", provider: "xai", model: "grok-4.5" }),
       (err: Error) => err.message === "No stream"
     );
   });
@@ -150,7 +152,7 @@ describe("runBench", () => {
     };
 
     await assert.rejects(
-      runBench({ prompt: "test", model: "grok-4.5" }),
+      runBench({ prompt: "test", provider: "xai", model: "grok-4.5" }),
       (err: Error) => err.message === "Stream failed"
     );
   });
@@ -166,7 +168,7 @@ describe("runBench", () => {
     };
 
     await assert.rejects(
-      runBench({ prompt: "test", model: "grok-4.5" }),
+      runBench({ prompt: "test", provider: "xai", model: "grok-4.5" }),
       (err: Error) => err.message === "Incomplete bench stream"
     );
   });
@@ -183,7 +185,7 @@ describe("runBench", () => {
       } as unknown as Response;
     };
 
-    await runBench({ prompt: "test", model: "grok-4.5" });
+    await runBench({ prompt: "test", provider: "xai", model: "grok-4.5" });
 
     assert.strictEqual(requestBody.maxTokens, 96);
   });
@@ -200,8 +202,40 @@ describe("runBench", () => {
       } as unknown as Response;
     };
 
-    await runBench({ prompt: "test", model: "grok-4.5", maxTokens: 42 });
+    await runBench({ prompt: "test", provider: "xai", model: "grok-4.5", maxTokens: 42 });
 
     assert.strictEqual(requestBody.maxTokens, 42);
+  });
+
+  test("sends provider and price, and reports fallbacks", async () => {
+    let requestBody: any;
+    const hops: string[] = [];
+    globalThis.fetch = async (_input, init) => {
+      if (init?.body) requestBody = JSON.parse(init.body as string);
+      return {
+        ok: true,
+        body: createSSEStream([
+          'data: {"type":"start","model":"claude-opus-5-5"}\n\n',
+          'data: {"type":"fallback","from":"claude-opus-5-5","to":"claude-opus-5"}\n\n',
+          'data: {"type":"done","metrics":{"model":"claude-opus-5","requestedModel":"claude-opus-5-5","promptChars":4,"outputText":"","ttftMs":1,"tpotMs":1,"outputTps":1,"promptTps":1,"totalMs":2,"promptTokens":1,"completionTokens":1,"cachedTokens":0,"cacheHitPct":0,"costUsd":null,"entropyBpc":null}}\n\n',
+        ]),
+      } as unknown as Response;
+    };
+
+    const metrics = await runBench({
+      prompt: "test",
+      provider: "anthropic",
+      model: "claude-opus-5-5",
+      price: { inputPerM: 4, outputPerM: 20, cachedPerM: 0.2 },
+      live: { onToken: () => {}, onFallback: (from, to) => hops.push(`${from}>${to}`) },
+    });
+
+    assert.strictEqual(requestBody.provider, "anthropic");
+    assert.deepStrictEqual(requestBody.price, { inputPerM: 4, outputPerM: 20, cachedPerM: 0.2 });
+    assert.deepStrictEqual(hops, ["claude-opus-5-5>claude-opus-5"]);
+    assert.strictEqual(metrics.provider, "anthropic");
+    assert.strictEqual(metrics.model, "claude-opus-5");
+    assert.strictEqual(metrics.requestedModel, "claude-opus-5-5");
+    assert.strictEqual(metrics.costUsd, null);
   });
 });
