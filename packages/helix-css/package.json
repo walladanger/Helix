@@ -1,14 +1,15 @@
 {
   "name": "@helix/css",
   "version": "0.1.0",
-  "private": true,
   "description": "Helix design tokens and framework-free hx- component classes, in Dark and Light.",
+  "license": "MIT",
   "type": "module",
   "files": [
     "tokens.css",
     "helix.css",
     "tokens.json",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "exports": {
     "./tokens.css": "./tokens.css",
@@ -17,5 +18,8 @@
   },
   "sideEffects": [
     "*.css"
-  ]
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }

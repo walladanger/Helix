@@ -61,4 +61,4 @@ function Appearance() {
 
 `npm run build` in this folder writes `dist/` with JavaScript and type declarations, using the TypeScript from the Helix repo root. From the repo root, `npm run typecheck` checks this package and `npm test` runs its tests.
 
-Version 0.1.0. The package is marked private until a licence is chosen.
+Version 0.1.0, MIT licence (see `LICENSE`). To publish to npm you need to own the `@helix` scope there; if you don't, rename the package first. Publish `@helix/css` first, since this package lists it as a peer dependency.

@@ -41,7 +41,7 @@ The architecture uses a central TanStack Router setup in `src/routes` which host
 
 `src/lib/llm/registry.ts` runs on the server only. It reads API keys from server environment variables and sends each request to its family's adapter, which turns the provider's stream into one event shape (`start`, `text`, `fallback`, `end`). The browser only ever learns whether a provider is set up, never a key.
 
-The design tokens and components are also packaged on their own, ready to split into separate repositories: `packages/helix-css` (tokens in Dark and Light, plus framework-free `hx-` classes) and `packages/helix-react` (React components on those classes, including `ProviderBadge`, `ModelPicker`, `UsageDonut` and `ThemeSwitch`). The app itself still styles with Tailwind; the packages mirror it rather than drive it. `npm run typecheck` and `npm test` cover the React package too.
+The design tokens and components are also packaged on their own, ready to split into separate repositories: `packages/helix-css` (tokens in Dark and Light, plus framework-free `hx-` classes) and `packages/helix-react` (React components on those classes, including `ProviderBadge`, `ModelPicker`, `UsageDonut` and `ThemeSwitch`). The app itself still styles with Tailwind; the packages mirror it rather than drive it. `npm run typecheck` and `npm test` cover the React package too. Both packages are MIT-licensed.
 
 ## Quick start
 
@@ -90,4 +90,4 @@ npm run lint
 
 ## License & credits
 
-Unlicensed.
+The app is unlicensed. The packages in `packages/helix-css` and `packages/helix-react` are MIT-licensed; see the `LICENSE` file in each.

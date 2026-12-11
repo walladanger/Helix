@@ -1,8 +1,8 @@
 {
   "name": "@helix/react",
   "version": "0.1.0",
-  "private": true,
   "description": "React components for the Helix design system, rendered with the hx- classes from @helix/css.",
+  "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -14,7 +14,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "sideEffects": false,
   "scripts": {
@@ -24,5 +25,8 @@
   "peerDependencies": {
     "@helix/css": "0.1.0",
     "react": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

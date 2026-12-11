@@ -52,4 +52,4 @@ The series colours reach 3:1 against the Dark grounds. In Light only slot 1 does
 
 ## Status
 
-Version 0.1.0. The package is marked private until a licence is chosen. To publish it, add a `license` field and remove `"private": true`.
+Version 0.1.0, MIT licence (see `LICENSE`). To publish to npm you need to own the `@helix` scope there; if you don't, rename the package first.
