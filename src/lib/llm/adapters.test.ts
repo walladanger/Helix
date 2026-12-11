@@ -91,7 +91,9 @@ describe("streamOpenAiCompatible", () => {
   it("sends no Authorization header when the endpoint has no key", async () => {
     const stub = stubFetch(() => sseResponse([{ choices: [{ delta: { content: "ok" } }] }]));
     restore = stub.restore;
-    await collect(streamOpenAiCompatible({ ...OPENAI_CFG, apiKey: null, maxTokensField: "max_tokens" }, req()));
+    await collect(
+      streamOpenAiCompatible({ ...OPENAI_CFG, apiKey: null, maxTokensField: "max_tokens" }, req()),
+    );
     assert.equal(headerOf(stub.calls[0].init, "authorization"), null);
     assert.equal(JSON.parse(String(stub.calls[0].init.body)).max_tokens, 64);
   });
@@ -177,7 +179,9 @@ describe("streamGemini", () => {
       ]),
     );
     restore = stub.restore;
-    const events = await collect(streamGemini("g-key", req({ provider: "gemini", model: "models/gemini-3.8-flash" })));
+    const events = await collect(
+      streamGemini("g-key", req({ provider: "gemini", model: "models/gemini-3.8-flash" })),
+    );
 
     assert.equal(
       stub.calls[0].url,
@@ -191,26 +195,42 @@ describe("streamGemini", () => {
       {
         type: "end",
         stopReason: "STOP",
-        usage: { inputTokens: 5, outputTokens: 9, cachedTokens: 0, reasoningTokens: 7, reportedCostUsd: null },
+        usage: {
+          inputTokens: 5,
+          outputTokens: 9,
+          cachedTokens: 0,
+          reasoningTokens: 7,
+          reportedCostUsd: null,
+        },
       },
     ]);
   });
 
   it("turns a safety block with no text into a 422", async () => {
     restore = stubFetch(() =>
-      sseResponse([{ candidates: [{ finishReason: "SAFETY" }], usageMetadata: { promptTokenCount: 3 } }]),
+      sseResponse([
+        { candidates: [{ finishReason: "SAFETY" }], usageMetadata: { promptTokenCount: 3 } },
+      ]),
     ).restore;
-    await assert.rejects(collect(streamGemini("k", req({ model: "gemini-3.8-flash" }))), (err: unknown) => {
-      assert.ok(err instanceof ProviderError);
-      assert.equal(err.status, 422);
-      assert.match(err.message, /declined.*SAFETY/);
-      return true;
-    });
+    await assert.rejects(
+      collect(streamGemini("k", req({ model: "gemini-3.8-flash" }))),
+      (err: unknown) => {
+        assert.ok(err instanceof ProviderError);
+        assert.equal(err.status, 422);
+        assert.match(err.message, /declined.*SAFETY/);
+        return true;
+      },
+    );
   });
 
   it("explains a budget spent on thinking", async () => {
-    restore = stubFetch(() => sseResponse([{ candidates: [{ finishReason: "MAX_TOKENS" }] }])).restore;
-    await assert.rejects(collect(streamGemini("k", req({ model: "gemini-3.8-flash" }))), /whole token budget/);
+    restore = stubFetch(() =>
+      sseResponse([{ candidates: [{ finishReason: "MAX_TOKENS" }] }]),
+    ).restore;
+    await assert.rejects(
+      collect(streamGemini("k", req({ model: "gemini-3.8-flash" }))),
+      /whole token budget/,
+    );
   });
 
   it("lists only models that support generateContent", async () => {
@@ -252,7 +272,12 @@ describe("anthropicParams", () => {
   });
 });
 
-function anthropicStream(opts: { stopReason: string; text?: string[]; fallback?: boolean; category?: string }) {
+function anthropicStream(opts: {
+  stopReason: string;
+  text?: string[];
+  fallback?: boolean;
+  category?: string;
+}) {
   const events: unknown[] = [
     {
       type: "message_start",
@@ -265,7 +290,12 @@ function anthropicStream(opts: { stopReason: string; text?: string[]; fallback?:
         stop_reason: null,
         stop_sequence: null,
         stop_details: null,
-        usage: { input_tokens: 12, output_tokens: 1, cache_read_input_tokens: 4, cache_creation_input_tokens: 0 },
+        usage: {
+          input_tokens: 12,
+          output_tokens: 1,
+          cache_read_input_tokens: 4,
+          cache_creation_input_tokens: 0,
+        },
       },
     },
   ];
@@ -274,7 +304,11 @@ function anthropicStream(opts: { stopReason: string; text?: string[]; fallback?:
     events.push({
       type: "content_block_start",
       index: index,
-      content_block: { type: "fallback", from: { model: "claude-opus-5-5" }, to: { model: "claude-opus-4-8" } },
+      content_block: {
+        type: "fallback",
+        from: { model: "claude-opus-5-5" },
+        to: { model: "claude-opus-4-8" },
+      },
     });
     events.push({ type: "content_block_stop", index: index });
     index += 1;
@@ -291,7 +325,9 @@ function anthropicStream(opts: { stopReason: string; text?: string[]; fallback?:
     delta: {
       stop_reason: opts.stopReason,
       stop_sequence: null,
-      stop_details: opts.category ? { type: "refusal", category: opts.category, explanation: null } : null,
+      stop_details: opts.category
+        ? { type: "refusal", category: opts.category, explanation: null }
+        : null,
     },
     usage: { output_tokens: 30 },
   });
@@ -301,16 +337,22 @@ function anthropicStream(opts: { stopReason: string; text?: string[]; fallback?:
 
 describe("streamAnthropic", () => {
   it("maps SDK stream events and reports fallbacks", async () => {
-    const stub = stubFetch(() => anthropicStream({ stopReason: "end_turn", text: ["Hi", " there"], fallback: true }));
+    const stub = stubFetch(() =>
+      anthropicStream({ stopReason: "end_turn", text: ["Hi", " there"], fallback: true }),
+    );
     restore = stub.restore;
     const events: ChatEvent[] = await collect(
       streamAnthropic("sk-ant-test", req({ provider: "anthropic", model: "claude-opus-5-5" })),
     );
 
     assert.match(stub.calls[0].url, /\/v1\/messages/);
-    const auth = headerOf(stub.calls[0].init, "x-api-key") ?? headerOf(stub.calls[0].init, "authorization");
+    const auth =
+      headerOf(stub.calls[0].init, "x-api-key") ?? headerOf(stub.calls[0].init, "authorization");
     assert.match(auth ?? "", /sk-ant-test/);
-    assert.match(headerOf(stub.calls[0].init, "anthropic-beta") ?? "", /server-side-fallback-2026-07-01/);
+    assert.match(
+      headerOf(stub.calls[0].init, "anthropic-beta") ?? "",
+      /server-side-fallback-2026-07-01/,
+    );
     const body = JSON.parse(String(stub.calls[0].init.body));
     assert.equal(body.fallbacks, "default");
     assert.equal(body.stream, true);
@@ -332,7 +374,9 @@ describe("streamAnthropic", () => {
   });
 
   it("turns a refusal into a 422 that names the category", async () => {
-    restore = stubFetch(() => anthropicStream({ stopReason: "refusal", category: "cyber" })).restore;
+    restore = stubFetch(() =>
+      anthropicStream({ stopReason: "refusal", category: "cyber" }),
+    ).restore;
     await assert.rejects(
       collect(streamAnthropic("k", req({ provider: "anthropic", model: "claude-opus-5-5" }))),
       (err: unknown) => {
@@ -354,10 +398,15 @@ describe("streamAnthropic", () => {
 
   it("maps a rejected key to a 401 without echoing it", async () => {
     restore = stubFetch(() =>
-      jsonResponse({ type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } }, 401),
+      jsonResponse(
+        { type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } },
+        401,
+      ),
     ).restore;
     await assert.rejects(
-      collect(streamAnthropic("sk-ant-secret", req({ provider: "anthropic", model: "claude-opus-5-5" }))),
+      collect(
+        streamAnthropic("sk-ant-secret", req({ provider: "anthropic", model: "claude-opus-5-5" })),
+      ),
       (err: unknown) => {
         assert.ok(err instanceof ProviderError);
         assert.equal(err.status, 401);

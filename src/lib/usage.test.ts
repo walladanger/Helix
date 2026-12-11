@@ -4,7 +4,13 @@ import { donutArcs, usageByFamily } from "./usage.ts";
 import type { ProviderUsage } from "./types.ts";
 
 function u(calls: number, input: number, output: number, cost = 0, unpriced = 0): ProviderUsage {
-  return { calls, inputTokens: input, outputTokens: output, costUsd: cost, unpricedCalls: unpriced };
+  return {
+    calls,
+    inputTokens: input,
+    outputTokens: output,
+    costUsd: cost,
+    unpricedCalls: unpriced,
+  };
 }
 
 describe("usageByFamily", () => {

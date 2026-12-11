@@ -10,13 +10,7 @@
 export type ProviderFamily = "openai" | "anthropic" | "gemini";
 
 export type ProviderId =
-  | "xai"
-  | "openai"
-  | "openrouter"
-  | "groq"
-  | "custom"
-  | "anthropic"
-  | "gemini";
+  "xai" | "openai" | "openrouter" | "groq" | "custom" | "anthropic" | "gemini";
 
 export type ProviderInfo = {
   id: ProviderId;

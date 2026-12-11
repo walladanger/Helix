@@ -366,7 +366,9 @@ describe("Store", () => {
     });
 
     it("ignores unknown providers and resets", () => {
-      useDesk.getState().recordUsage("nope" as never, { inputTokens: 1, outputTokens: 1, costUsd: 1 });
+      useDesk
+        .getState()
+        .recordUsage("nope" as never, { inputTokens: 1, outputTokens: 1, costUsd: 1 });
       assert.equal(Object.keys(useDesk.getState().usage).includes("nope"), false);
       useDesk.getState().recordUsage("xai", { inputTokens: 1, outputTokens: 1, costUsd: 1 });
       useDesk.getState().resetUsage();

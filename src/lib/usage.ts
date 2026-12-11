@@ -17,9 +17,7 @@ export type FamilyUsage = {
 };
 
 /** Roll per-provider totals up into the three families, always all three. */
-export function usageByFamily(
-  usage: Partial<Record<ProviderId, ProviderUsage>>,
-): FamilyUsage[] {
+export function usageByFamily(usage: Partial<Record<ProviderId, ProviderUsage>>): FamilyUsage[] {
   const rows = FAMILIES.map((f) => {
     const members = PROVIDERS.filter((p) => p.family === f.id);
     const sum = (pick: (u: ProviderUsage) => number) =>

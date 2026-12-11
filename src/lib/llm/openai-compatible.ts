@@ -1,4 +1,10 @@
-import { emptyUsage, ProviderError, upstreamMessage, type ChatEvent, type ChatRequest } from "./chat.ts";
+import {
+  emptyUsage,
+  ProviderError,
+  upstreamMessage,
+  type ChatEvent,
+  type ChatRequest,
+} from "./chat.ts";
 import { iterateSse } from "./sse.ts";
 import { parseOpenAiUsage, type OpenAiUsageBlob } from "./usage.ts";
 
@@ -54,7 +60,10 @@ export async function* streamOpenAiCompatible(
   }
   if (!res.ok) {
     const body = await res.text().catch(() => "");
-    throw new ProviderError(upstreamMessage(cfg.name, res.status, body), res.status === 404 ? 404 : 502);
+    throw new ProviderError(
+      upstreamMessage(cfg.name, res.status, body),
+      res.status === 404 ? 404 : 502,
+    );
   }
 
   let started = false;
@@ -82,7 +91,5 @@ export async function listOpenAiCompatibleModels(cfg: OpenAiCompatibleConfig): P
     throw new ProviderError(upstreamMessage(cfg.name, res.status, body));
   }
   const json = (await res.json()) as { data?: { id?: unknown }[] };
-  return (json.data ?? [])
-    .map((m) => m.id)
-    .filter((id): id is string => typeof id === "string");
+  return (json.data ?? []).map((m) => m.id).filter((id): id is string => typeof id === "string");
 }

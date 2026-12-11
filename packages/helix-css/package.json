@@ -1,0 +1,21 @@
+{
+  "name": "@helix/css",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Helix design tokens and framework-free hx- component classes, in Dark and Light.",
+  "type": "module",
+  "files": [
+    "tokens.css",
+    "helix.css",
+    "tokens.json",
+    "README.md"
+  ],
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./helix.css": "./helix.css",
+    "./tokens.json": "./tokens.json"
+  },
+  "sideEffects": [
+    "*.css"
+  ]
+}

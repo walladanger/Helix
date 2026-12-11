@@ -1,6 +1,9 @@
 /** Test-only helpers for faking upstream HTTP responses. */
 
-export function sseBody(events: unknown[], opts: { named?: boolean } = {}): ReadableStream<Uint8Array> {
+export function sseBody(
+  events: unknown[],
+  opts: { named?: boolean } = {},
+): ReadableStream<Uint8Array> {
   const encoder = new TextEncoder();
   return new ReadableStream({
     start(controller) {
@@ -33,7 +36,9 @@ export function jsonResponse(body: unknown, status = 200): Response {
 export type Captured = { url: string; init: RequestInit & { headers?: unknown } };
 
 /** Replace global fetch for one test; returns the captured calls and a restore function. */
-export function stubFetch(handler: (url: string, init: RequestInit) => Response | Promise<Response>) {
+export function stubFetch(
+  handler: (url: string, init: RequestInit) => Response | Promise<Response>,
+) {
   const original = globalThis.fetch;
   const calls: Captured[] = [];
   globalThis.fetch = (async (input: RequestInfo | URL, init: RequestInit = {}) => {

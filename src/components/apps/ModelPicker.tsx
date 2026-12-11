@@ -21,7 +21,10 @@ function priceText(p: ModelPrice | null) {
 }
 
 /** Model ids to offer for a provider: catalog, env list, live list, current. */
-function optionIds(provider: ProviderId, extra: { env: string[]; live: string[]; current?: string }) {
+function optionIds(
+  provider: ProviderId,
+  extra: { env: string[]; live: string[]; current?: string },
+) {
   const ids = [
     ...modelsFor(provider).map((m) => m.id),
     ...extra.env,
@@ -98,7 +101,8 @@ export function ModelPicker() {
                 ) : (
                   ids.map((id) => (
                     <option key={id} value={`${p.id}|${id}`}>
-                      {id} · {priceText(resolvePrice({ provider: p.id, model: id }, settings.prices))}
+                      {id} ·{" "}
+                      {priceText(resolvePrice({ provider: p.id, model: id }, settings.prices))}
                     </option>
                   ))
                 )}
@@ -222,8 +226,8 @@ function PriceEditor() {
         ) : null}
       </div>
       <Note>
-        Cost uses the provider's billed amount when it reports one, otherwise these rates. Without
-        a price, cost shows "—".
+        Cost uses the provider's billed amount when it reports one, otherwise these rates. Without a
+        price, cost shows "—".
       </Note>
     </div>
   );

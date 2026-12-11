@@ -69,7 +69,10 @@ function requireKey(id: ProviderId, env: Env): string {
   return key;
 }
 
-export async function* streamChat(req: ChatRequest, env: Env = process.env): AsyncGenerator<ChatEvent> {
+export async function* streamChat(
+  req: ChatRequest,
+  env: Env = process.env,
+): AsyncGenerator<ChatEvent> {
   const family = providerMeta(req.provider).family;
   if (family === "anthropic") {
     const key = requireKey(req.provider, env);

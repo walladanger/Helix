@@ -72,7 +72,7 @@ export function BenchApp() {
           onChange={(e) => setPrompt(e.target.value)}
           rows={5}
           maxLength={4000}
-          className="w-full resize-none rounded-md bg-dusk px-3 py-2.5 text-sm leading-relaxed text-ink outline-none ring-1 ring-ink/10 focus:ring-accent/50"
+          className="w-full resize-none rounded-md bg-dusk px-3 py-2.5 text-sm leading-relaxed text-ink outline-none ring-1 ring-ink/10 focus:ring-accent/70"
         />
       </label>
 
@@ -99,8 +99,8 @@ export function BenchApp() {
       {liveError ? <p className="text-sm text-bad">{liveError}</p> : null}
       {last?.requestedModel ? (
         <Note>
-          {last.requestedModel} declined the last prompt, so the provider answered with{" "}
-          {last.model}. Its numbers are shown below.
+          {last.requestedModel} declined the last prompt, so the provider answered with {last.model}
+          . Its numbers are shown below.
         </Note>
       ) : null}
 

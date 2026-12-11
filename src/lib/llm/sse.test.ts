@@ -26,7 +26,10 @@ describe("iterateSse", () => {
         'data: {"choices":[{"delta":{"content":"Hello"}}]}\n\n',
         'data: {"choices":[{"delta":{"content":" world"}}]}\n\n',
       ]),
-      [{ choices: [{ delta: { content: "Hello" } }] }, { choices: [{ delta: { content: " world" } }] }],
+      [
+        { choices: [{ delta: { content: "Hello" } }] },
+        { choices: [{ delta: { content: " world" } }] },
+      ],
     );
   });
 
@@ -37,12 +40,21 @@ describe("iterateSse", () => {
 
   it("skips [DONE], empty payloads, comments and keepalives", async () => {
     assert.deepEqual(
-      await collect(["data: \n\n", "data: [DONE]\n\n", ": ping\n\n", "data: :keepalive\n\n", 'data: {"ok":true}\n\n']),
+      await collect([
+        "data: \n\n",
+        "data: [DONE]\n\n",
+        ": ping\n\n",
+        "data: :keepalive\n\n",
+        'data: {"ok":true}\n\n',
+      ]),
       [{ ok: true }],
     );
   });
 
   it("accepts CRLF line endings (Gemini) and a final line without a newline", async () => {
-    assert.deepEqual(await collect(['data: {"x":1}\r\n\r\n', 'data: {"y":2}']), [{ x: 1 }, { y: 2 }]);
+    assert.deepEqual(await collect(['data: {"x":1}\r\n\r\n', 'data: {"y":2}']), [
+      { x: 1 },
+      { y: 2 },
+    ]);
   });
 });

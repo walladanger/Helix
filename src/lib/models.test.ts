@@ -54,7 +54,12 @@ describe("model catalog", () => {
 
 describe("isValidModelId", () => {
   test("accepts provider-style ids", () => {
-    for (const id of ["grok-4.5", "llama3.1:70b", "meta-llama/llama-4", "models/gemini-3.8-flash"]) {
+    for (const id of [
+      "grok-4.5",
+      "llama3.1:70b",
+      "meta-llama/llama-4",
+      "models/gemini-3.8-flash",
+    ]) {
       assert.equal(isValidModelId(id), true, id);
     }
   });

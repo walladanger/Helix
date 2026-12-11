@@ -291,7 +291,9 @@ export function migratePersisted(persisted: unknown, version: number): unknown {
       model: state.settings?.model || DEFAULT_SETTINGS.model,
     },
     history: (state.history ?? []).map((h) => ({ ...h, provider: legacyProvider(h.provider) })),
-    quality: state.quality ? { ...state.quality, provider: legacyProvider(state.quality.provider) } : null,
+    quality: state.quality
+      ? { ...state.quality, provider: legacyProvider(state.quality.provider) }
+      : null,
     usage: emptyUsage(),
   };
 }

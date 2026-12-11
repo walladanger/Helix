@@ -51,7 +51,10 @@ function toProviderError(err: unknown, model: string): unknown {
 }
 
 /** Native Messages API streaming through the official SDK. */
-export async function* streamAnthropic(apiKey: string, req: ChatRequest): AsyncGenerator<ChatEvent> {
+export async function* streamAnthropic(
+  apiKey: string,
+  req: ChatRequest,
+): AsyncGenerator<ChatEvent> {
   const client = new Anthropic({ apiKey, maxRetries: 1 });
   let sawText = false;
   try {

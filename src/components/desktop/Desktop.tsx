@@ -94,7 +94,10 @@ export function Desktop() {
         <UsageWidget />
 
         {/* Windows live in the work area; from lg up it stops short of the docked usage widget. */}
-        <div data-workarea className="pointer-events-none absolute inset-0 overflow-hidden lg:right-[19.5rem]">
+        <div
+          data-workarea
+          className="pointer-events-none absolute inset-0 overflow-hidden lg:right-[19.5rem]"
+        >
           {windows.map((win) => (
             <WindowFrame key={win.id} win={win} />
           ))}

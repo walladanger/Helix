@@ -23,12 +23,18 @@ describe("parseOpenAiUsage", () => {
   });
 
   it("reads cached tokens from either field", () => {
-    assert.equal(parseOpenAiUsage({ prompt_tokens_details: { cached_tokens: 40 } }).cachedTokens, 40);
+    assert.equal(
+      parseOpenAiUsage({ prompt_tokens_details: { cached_tokens: 40 } }).cachedTokens,
+      40,
+    );
     assert.equal(parseOpenAiUsage({ prompt_cache_hit_tokens: 30 }).cachedTokens, 30);
   });
 
   it("reads reasoning tokens", () => {
-    const u = parseOpenAiUsage({ completion_tokens: 90, completion_tokens_details: { reasoning_tokens: 60 } });
+    const u = parseOpenAiUsage({
+      completion_tokens: 90,
+      completion_tokens_details: { reasoning_tokens: 60 },
+    });
     assert.equal(u.reasoningTokens, 60);
   });
 
@@ -59,7 +65,11 @@ describe("parseAnthropicUsage", () => {
   });
 
   it("handles null fields", () => {
-    const u = parseAnthropicUsage({ input_tokens: 5, cache_read_input_tokens: null, output_tokens: 1 });
+    const u = parseAnthropicUsage({
+      input_tokens: 5,
+      cache_read_input_tokens: null,
+      output_tokens: 1,
+    });
     assert.equal(u.inputTokens, 5);
     assert.equal(u.cachedTokens, 0);
   });

@@ -58,5 +58,11 @@ export function upstreamMessage(providerName: string, status: number, body: stri
 }
 
 export function emptyUsage(): TokenUsage {
-  return { inputTokens: 0, outputTokens: 0, cachedTokens: 0, reasoningTokens: 0, reportedCostUsd: null };
+  return {
+    inputTokens: 0,
+    outputTokens: 0,
+    cachedTokens: 0,
+    reasoningTokens: 0,
+    reportedCostUsd: null,
+  };
 }

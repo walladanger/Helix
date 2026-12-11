@@ -1,4 +1,10 @@
-import { emptyUsage, ProviderError, upstreamMessage, type ChatEvent, type ChatRequest } from "./chat.ts";
+import {
+  emptyUsage,
+  ProviderError,
+  upstreamMessage,
+  type ChatEvent,
+  type ChatRequest,
+} from "./chat.ts";
 import { iterateSse } from "./sse.ts";
 import { parseGeminiUsage, type GeminiUsageBlob } from "./usage.ts";
 
@@ -54,7 +60,10 @@ export async function* streamGemini(apiKey: string, req: ChatRequest): AsyncGene
   }
   if (!res.ok) {
     const body = await res.text().catch(() => "");
-    throw new ProviderError(upstreamMessage("Gemini", res.status, body), res.status === 404 ? 404 : 502);
+    throw new ProviderError(
+      upstreamMessage("Gemini", res.status, body),
+      res.status === 404 ? 404 : 502,
+    );
   }
 
   let started = false;

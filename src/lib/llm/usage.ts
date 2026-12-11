@@ -38,8 +38,7 @@ export type AnthropicUsageBlob = {
 
 export function parseAnthropicUsage(raw: AnthropicUsageBlob | null | undefined): TokenUsage {
   const cacheRead = num(raw?.cache_read_input_tokens);
-  const inputTokens =
-    num(raw?.input_tokens) + cacheRead + num(raw?.cache_creation_input_tokens);
+  const inputTokens = num(raw?.input_tokens) + cacheRead + num(raw?.cache_creation_input_tokens);
   return {
     inputTokens,
     outputTokens: num(raw?.output_tokens),
