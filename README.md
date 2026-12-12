@@ -13,6 +13,9 @@ Windows-style desktop for measuring LLM speed, hardware, quality, and cost.
 - **Bench Lab** — streaming latency and throughput runs
 - **Eval Suite** — MMLU / GSM8K / HumanEval / RAG slices
 - **Cost Ledger** — energy and API cost per token
+- **Provider usage** — a donut on the desktop and in the tray that always shows calls, tokens and spend for the three API families
+- **Any provider** — OpenAI-compatible hosts (xAI, OpenAI, OpenRouter, Groq or your own endpoint such as Ollama, vLLM or LM Studio), Anthropic and Gemini
+- **Light and dark** — follows the system, or pick Light or Dark in Settings
 
 ## Architecture
 
@@ -26,9 +29,19 @@ flowchart TD
     Apps --> Hardware[Hardware.tsx]
     Apps --> Telemetry[Telemetry.tsx]
     Apps --> LLM[src/lib/llm]
-    LLM --> API[(xAI API)]
+    LLM --> Registry[registry.ts]
+    Registry --> OAI[openai-compatible.ts]
+    Registry --> ANT[anthropic.ts]
+    Registry --> GEM[gemini.ts]
+    OAI --> OAIAPI[(xAI · OpenAI · OpenRouter · Groq · custom endpoint)]
+    ANT --> ANTAPI[(Anthropic Messages API)]
+    GEM --> GEMAPI[(Gemini API)]
 ```
 The architecture uses a central TanStack Router setup in `src/routes` which hosts the main desktop environment component from `src/components/desktop`. Within the desktop interface, individual windowed applications like `Bench.tsx`, `Hardware.tsx`, and `Telemetry.tsx` live in `src/components/apps`. These components interact with background services and external endpoints via shared functionality in `src/lib/llm`.
+
+`src/lib/llm/registry.ts` runs on the server only. It reads API keys from server environment variables and sends each request to its family's adapter, which turns the provider's stream into one event shape (`start`, `text`, `fallback`, `end`). The browser only ever learns whether a provider is set up, never a key.
+
+The design tokens and components are also packaged on their own, ready to split into separate repositories: `packages/helix-css` (tokens in Dark and Light, plus framework-free `hx-` classes) and `packages/helix-react` (React components on those classes, including `ProviderBadge`, `ModelPicker`, `UsageDonut` and `ThemeSwitch`). The app itself still styles with Tailwind; the packages mirror it rather than drive it. `npm run typecheck` and `npm test` cover the React package too. Both packages are MIT-licensed.
 
 ## Quick start
 
@@ -47,9 +60,24 @@ npm run lint
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
-| `XAI_API_KEY` | xAI API key for live Grok probes, evaluations, and measurements. | _None_ |
+| `XAI_API_KEY` | xAI key (OpenAI-compatible, `api.x.ai`). | _None_ |
+| `OPENAI_API_KEY` | OpenAI key (`api.openai.com`). | _None_ |
+| `OPENROUTER_API_KEY` | OpenRouter key (`openrouter.ai`). | _None_ |
+| `GROQ_API_KEY` | Groq key (`api.groq.com`). | _None_ |
+| `CUSTOM_OPENAI_BASE_URL` | Base URL of your own OpenAI-compatible server, e.g. `http://localhost:11434/v1` for Ollama. Setting it turns the custom endpoint on. | _None_ |
+| `CUSTOM_OPENAI_API_KEY` | Key for the custom endpoint, if it needs one. | _None_ |
+| `CUSTOM_OPENAI_MODELS` | Comma-separated model ids to offer for the custom endpoint. | _None_ |
+| `ANTHROPIC_API_KEY` | Anthropic key (native Messages API). | _None_ |
+| `GEMINI_API_KEY` | Google Gemini key (native `generativelanguage.googleapis.com` API). | _None_ |
 | `DATABASE_URL` | Optional Postgres connection string; when unset, local/preview builds use the PGLite fallback and npm run build skips migrations. | _None_ |
 | `VITE_AUTH_ENABLED` | Feature flag to enable or disable authentication routes and flow. | `false` in .grok/app-env.json for local dev; auth is on if unset. Read by dev/build/preview via scripts/with-app-env.mjs. |
+
+### Notes on providers
+
+- Every key is a server environment variable. Settings shows which providers are ready; it never shows or accepts a key.
+- Prices come from the built-in catalog where Helix knows them. For any other model, set your own input, output and cached rates per 1M tokens in Settings; until then cost reads "pricing not set" rather than a guess. xAI and OpenRouter report billed cost themselves, and Helix uses that when it is present.
+- Claude models that support it run with server-side refusal fallbacks (`fallbacks: "default"`). When a request is handed to another model, the result names the model that actually answered.
+- Claude and Gemini models that think by default run probes at low effort or a low thinking level, with 1,024 tokens of headroom, so the visible answer is not cut short.
 
 ## Screenshots
 
@@ -62,4 +90,4 @@ npm run lint
 
 ## License & credits
 
-Unlicensed.
+The app is unlicensed. The packages in `packages/helix-css` and `packages/helix-react` are MIT-licensed; see the `LICENSE` file in each.
