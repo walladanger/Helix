@@ -1,4 +1,5 @@
-import type { GpuId, ModelId } from "./models";
+import type { GpuId, ModelPrice } from "./models";
+import type { ProviderId } from "./providers";
 
 export type AppId =
   | "telemetry"
@@ -23,7 +24,11 @@ export type WinState = {
 export type BenchMetrics = {
   id: string;
   at: number;
-  model: ModelId;
+  provider: ProviderId;
+  /** The model that served the run. */
+  model: string;
+  /** Set when a provider fallback served a different model than requested. */
+  requestedModel?: string;
   promptChars: number;
   outputText: string;
   ttftMs: number;
@@ -35,13 +40,15 @@ export type BenchMetrics = {
   completionTokens: number;
   cachedTokens: number;
   cacheHitPct: number;
-  costUsd: number;
+  /** Null when no price is known for the model. */
+  costUsd: number | null;
   entropyBpc: number | null;
 };
 
 export type QualityScores = {
   at: number;
-  model: ModelId;
+  provider: ProviderId;
+  model: string;
   mmlu: number | null;
   gsm8k: number | null;
   humanEval: number | null;
@@ -54,11 +61,28 @@ export type QualityScores = {
   details: { suite: string; passed: number; total: number; notes: string[] };
 };
 
+export type ThemePref = "system" | "light" | "dark";
+
 export type Settings = {
-  model: ModelId;
+  provider: ProviderId;
+  model: string;
   gpu: GpuId;
   kwhUsd: number;
   carbonGPerKwh: number;
+  theme: ThemePref;
+  /** User-entered prices keyed by priceKey(); win over catalog prices. */
+  prices: Record<string, ModelPrice>;
+};
+
+/** Running totals per provider, fed by bench and eval runs. */
+export type ProviderUsage = {
+  calls: number;
+  inputTokens: number;
+  outputTokens: number;
+  /** Spend on calls with a known price. */
+  costUsd: number;
+  /** Calls whose cost could not be priced. */
+  unpricedCalls: number;
 };
 
 export type HostSnapshot = {

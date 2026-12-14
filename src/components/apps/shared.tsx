@@ -13,7 +13,7 @@ export function Tile({
   tone?: "ink" | "ok" | "warn" | "bad";
 }) {
   return (
-    <div className="rounded-md bg-ink/5 px-3 py-3 shadow-[var(--shadow-border,0_0_0_1px_rgb(255_255_255/0.06))]">
+    <div className="rounded-md bg-ink/5 px-3 py-3 shadow-[var(--shadow-border)]">
       <div className="text-[11px] font-medium tracking-wide text-muted uppercase">{label}</div>
       <div
         className={cn(

@@ -1,6 +1,7 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
+import { THEME_BOOT_SCRIPT, THEME_COLOR } from "@/lib/theme";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "Helix";
@@ -11,7 +12,7 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: APP_NAME },
-      { name: "theme-color", content: "#0E1218" },
+      { name: "theme-color", content: THEME_COLOR.dark },
       {
         name: "description",
         content: "Windows-style desktop for measuring LLM speed, hardware, quality, and cost.",
@@ -27,6 +28,7 @@ export const Route = createRootRoute({
         href: "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap",
       },
     ],
+    scripts: [{ children: THEME_BOOT_SCRIPT }],
   }),
   component: () => (
     <html lang="en" className="antialiased" suppressHydrationWarning>
