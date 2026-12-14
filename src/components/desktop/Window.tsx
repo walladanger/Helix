@@ -20,16 +20,26 @@ export function WindowFrame({ win }: { win: WinState }) {
   return (
     <article
       className={cn(
-        "desk-window absolute z-20 flex flex-col overflow-hidden bg-mica text-ink shadow-[var(--shadow-window)]",
+        "desk-window pointer-events-auto absolute z-20 flex flex-col overflow-hidden bg-mica text-ink shadow-[var(--shadow-window)]",
         win.maximized
           ? "inset-0 h-full w-full rounded-none"
-          : "rounded-lg max-tab:inset-0 max-tab:h-full max-tab:w-full max-tab:rounded-none",
+          : // On phones every window fills the work area; `!` beats the inline geometry.
+            "rounded-lg max-tab:inset-0! max-tab:h-full! max-tab:max-h-none! max-tab:w-full! max-tab:max-w-none! max-tab:rounded-none",
         win.minimized && "pointer-events-none hidden",
       )}
       style={
         win.maximized
           ? { zIndex: win.z }
-          : { left: win.x, top: win.y, width: win.w, height: win.h, zIndex: win.z }
+          : {
+              left: win.x,
+              top: win.y,
+              width: win.w,
+              height: win.h,
+              // Shrink to fit a smaller work area without changing the saved size.
+              maxWidth: `max(360px, calc(100% - ${win.x}px - 8px))`,
+              maxHeight: `max(240px, calc(100% - ${win.y}px - 8px))`,
+              zIndex: win.z,
+            }
       }
       onPointerDown={() => focusApp(win.id)}
     >
@@ -47,7 +57,7 @@ export function WindowFrame({ win }: { win: WinState }) {
         }}
         onPointerMove={(e) => {
           if (!drag.current) return;
-          const desk = e.currentTarget.closest("[data-desktop]") as HTMLElement | null;
+          const desk = e.currentTarget.closest("[data-workarea]") as HTMLElement | null;
           const bounds = desk?.getBoundingClientRect();
           const maxX = (bounds?.width ?? 1200) - 80;
           const maxY = (bounds?.height ?? 800) - 48;
@@ -124,7 +134,7 @@ function CaptionBtn({
       }}
       className={cn(
         "flex h-full w-11 items-center justify-center text-muted transition-colors duration-150",
-        danger ? "hover:bg-bad hover:text-ink" : "hover:bg-ink/10 hover:text-ink",
+        danger ? "hover:bg-bad hover:text-bad-fg" : "hover:bg-ink/10 hover:text-ink",
       )}
     >
       {children}

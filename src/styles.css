@@ -4,20 +4,35 @@
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
 
+  /* Dark is the default theme; [data-theme="light"] below swaps the values. */
   --color-ink: #f3f4f6;
   --color-muted: #9aa3b2;
-  --color-faint: #6b7380;
+  --color-faint: #848c99;
   --color-accent: #c5cdd8;
   --color-accent-fg: #12141a;
   --color-ok: #6ee7b7;
   --color-warn: #e8c07a;
   --color-bad: #f07178;
+  --color-bad-fg: #12141a;
   --color-mica: #16181f;
   --color-mica-2: #1c1f28;
   --color-dusk: #0e1218;
   --color-taskbar: rgb(14 18 24 / 0.78);
   --color-hairline: rgb(243 244 246 / 0.1);
   --color-hairline-strong: rgb(243 244 246 / 0.18);
+  --color-ring: rgb(255 255 255 / 0.08);
+  --color-chart-grid: rgb(243 244 246 / 0.06);
+
+  /* Same in both themes: text and scrims that sit on the wallpaper photo. */
+  --color-on-photo: #f3f4f6;
+  --color-scrim: #0e1218;
+
+  /* Categorical series, validated for colour-vision deficiency per theme. */
+  --color-series-1: #338ced;
+  --color-series-2: #e76624;
+  --color-series-3: #00a888;
+  --color-series-4: #d28e05;
+  --color-series-5: #e24d8b;
 
   --breakpoint-tab: 45rem;
 
@@ -30,6 +45,44 @@
   --shadow-window:
     0 0 0 1px rgb(255 255 255 / 0.08),
     0 24px 64px -16px rgb(0 0 0 / 0.55);
+  --shadow-border: 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-icon: 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+/* Light theme. Every text colour holds 4.5:1 on mica, mica-2, dusk and tiles. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-ink: #12141a;
+  --color-muted: #4d5563;
+  --color-faint: #5f6775;
+  --color-accent: #3d4a5c;
+  --color-accent-fg: #ffffff;
+  --color-ok: #0b6e4c;
+  --color-warn: #8a5a00;
+  --color-bad: #c2333b;
+  --color-bad-fg: #ffffff;
+  --color-mica: #ffffff;
+  --color-mica-2: #f1f3f6;
+  --color-dusk: #e9ecf0;
+  --color-taskbar: rgb(246 247 249 / 0.82);
+  --color-hairline: rgb(18 20 26 / 0.1);
+  --color-hairline-strong: rgb(18 20 26 / 0.18);
+  --color-ring: rgb(18 20 26 / 0.1);
+  --color-chart-grid: rgb(18 20 26 / 0.08);
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+  --color-series-3: #00b894;
+  --color-series-4: #f2a600;
+  --color-series-5: #ee7fac;
+  --shadow-window:
+    0 0 0 1px rgb(18 20 26 / 0.08),
+    0 24px 64px -16px rgb(18 20 26 / 0.24);
+  --shadow-border: 0 0 0 1px rgb(18 20 26 / 0.06);
+  --shadow-icon: 0 0 0 1px rgb(18 20 26 / 0.1);
 }
 
 @layer base {
@@ -84,7 +137,7 @@
 
 .win-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgb(243 244 246 / 0.18) transparent;
+  scrollbar-color: var(--color-hairline-strong) transparent;
 }
 
 .win-scroll::-webkit-scrollbar {
@@ -93,7 +146,7 @@
 }
 
 .win-scroll::-webkit-scrollbar-thumb {
-  background: rgb(243 244 246 / 0.16);
+  background: color-mix(in srgb, var(--color-ink) 16%, transparent);
   border-radius: 99px;
   border: 2px solid transparent;
   background-clip: padding-box;
