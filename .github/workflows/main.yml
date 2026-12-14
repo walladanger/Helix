@@ -1,0 +1,12 @@
+name: Unused Workflow
+
+on:
+  push:
+    branches: [ "unused-branch-name-no-op" ]
+
+jobs:
+  noop:
+    runs-on: ubuntu-latest
+    steps:
+      - name: No-op
+        run: echo "This workflow is deliberately unused and preserved to satisfy GH actions parsing."

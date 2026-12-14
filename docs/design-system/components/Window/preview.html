@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../../../packages/helix-css/tokens.css">
+<link rel="stylesheet" href="../../../../packages/helix-css/helix.css">
+<meta charset="utf-8">
+<title>Window — Helix</title>
+<style>
+.hx-window__captions .hx-icon:not(.hx-icon--sm){width:12px;height:12px}
+</style>
+</head>
+<body>
+<div style="padding:16px">
+<article class="hx-window is-focused" style="height:260px">
+  <header class="hx-window__bar">
+    <div class="hx-window__title"><svg class="hx-icon hx-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4" /> <path d="M3.34 19a10 10 0 1 1 17.32 0" /></svg><span>Bench Lab</span></div>
+    <div class="hx-window__captions">
+      <button class="hx-caption" aria-label="Minimize"><svg class="hx-icon hx-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+      <button class="hx-caption" aria-label="Maximize"><svg class="hx-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" /></svg></button>
+      <button class="hx-caption hx-caption--close" aria-label="Close"><svg class="hx-icon hx-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
+    </div>
+  </header>
+  <div class="hx-window__body hx-scroll"><div class="hx-pane hx-stack">
+    <div class="hx-apphead"><div><h2 class="hx-apphead__title">Bench Lab</h2><p class="hx-apphead__sub">Stream a prompt against <span class="hx-mono">llama3.1:70b</span>. TTFT, TPOT, and t/s are measured on the server.</p></div></div>
+    <div class="hx-row-wrap"><button class="hx-btn hx-btn--ghost hx-btn--compact">Latency</button><button class="hx-btn hx-btn--ghost hx-btn--compact">Throughput</button><button class="hx-btn hx-btn--ghost hx-btn--compact">Cache</button></div>
+  </div></div>
+</article>
+</div>
+</body>
+</html>
