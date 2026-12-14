@@ -1,12 +1,14 @@
 import { i as __toESM } from "../_runtime.mjs";
+import { a as __exportAll, t as ProviderError } from "./chat-DCupMk28.mjs";
+import { r as isProviderId } from "./providers-BIiBD6Nu.mjs";
+import { n as streamChat } from "./registry-DMKcAjyo.mjs";
 import { R as require_react, _ as useRouter, f as createRouter, g as createRootRoute, h as createFileRoute, l as Scripts, m as lazyRouteComponent, p as Outlet, u as HeadContent, v as require_jsx_runtime } from "../_libs/@tanstack/react-router+[...].mjs";
-import { o as isModelId } from "./models-1pMUrgZU.mjs";
-import { a as __exportAll, n as parseUsage, r as xaiChat, t as iterateSse } from "./xai-CodOQAkd.mjs";
+import { a as costUsd, c as isValidPrice, f as resolvePrice, s as isValidModelId, t as DEFAULT_MODEL } from "./models-CYRlKFMJ.mjs";
 import { n as TriangleAlert } from "../_libs/lucide-react.mjs";
 import { a as union, i as string, n as number, r as object, t as literal } from "../_libs/zod.mjs";
 import { t as clsx } from "../_libs/clsx.mjs";
 import { t as twMerge } from "../_libs/tailwind-merge.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/router-DexoqVMW.js
+//#region node_modules/.nitro/vite/services/ssr/assets/router-BO5MAF22.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var FALLBACK_MESSAGE = "An unexpected error occurred. Try reloading the page.";
@@ -300,7 +302,27 @@ function PreviewHostBridge() {
 	}, [router]);
 	return null;
 }
-var styles_default = "/assets/styles-CUo6WyIp.css";
+/** Browser-chrome colour for each theme (the `dusk` page ground). */
+var THEME_COLOR = {
+	dark: "#0e1218",
+	light: "#e9ecf0"
+};
+function resolveTheme(pref, systemDark) {
+	if (pref === "light" || pref === "dark") return pref;
+	return systemDark ? "dark" : "light";
+}
+/**
+* Runs in <head> before first paint, so a saved Light/Dark choice never
+* flashes the other theme. Reads the same localStorage entry the store uses.
+*/
+var THEME_BOOT_SCRIPT = `(function(){var d=document.documentElement;var t="dark";try{var p="system";var raw=localStorage.getItem("helix-desk-v1");if(raw){var s=JSON.parse(raw);var v=s&&s.state&&s.state.settings&&s.state.settings.theme;if(v==="light"||v==="dark")p=v;}t=p==="system"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):p;}catch(e){}d.dataset.theme=t;d.style.colorScheme=t;})();`;
+function applyTheme(theme) {
+	const root = document.documentElement;
+	root.dataset.theme = theme;
+	root.style.colorScheme = theme;
+	document.querySelector("meta[name=\"theme-color\"]")?.setAttribute("content", THEME_COLOR[theme]);
+}
+var styles_default = "/assets/styles-Bt-rqBFO.css";
 var APP_NAME = "Helix";
 var Route$2 = createRootRoute({
 	head: () => ({
@@ -313,7 +335,7 @@ var Route$2 = createRootRoute({
 			{ title: APP_NAME },
 			{
 				name: "theme-color",
-				content: "#0E1218"
+				content: THEME_COLOR.dark
 			},
 			{
 				name: "description",
@@ -342,7 +364,8 @@ var Route$2 = createRootRoute({
 				rel: "stylesheet",
 				href: "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
 			}
-		]
+		],
+		scripts: [{ children: THEME_BOOT_SCRIPT }]
 	}),
 	component: () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("html", {
 		lang: "en",
@@ -355,7 +378,7 @@ var Route$2 = createRootRoute({
 		] })]
 	})
 });
-var $$splitComponentImporter = () => import("./routes-l-6b6DR3.mjs");
+var $$splitComponentImporter = () => import("./routes-BzCKSTKb.mjs");
 var Route$1 = createFileRoute("/")({ component: lazyRouteComponent($$splitComponentImporter, "component") });
 function cn(...inputs) {
 	return twMerge(clsx(inputs));
@@ -384,13 +407,22 @@ function fmtBytes(n) {
 	if (abs < 1024 ** 2) return `${(n / 1024).toFixed(1)} KB`;
 	if (abs < 1024 ** 3) {
 		const mb = n / 1024 ** 2;
-		return `${mb.toFixed(mb >= 100 ? 0 : 1)} MB`;
+		return `${mb.toFixed(Math.abs(mb) >= 100 ? 0 : 1)} MB`;
 	}
 	return `${(n / 1024 ** 3).toFixed(2)} GB`;
 }
 function fmtNum(n, digits = 1) {
 	if (n == null || !Number.isFinite(n)) return "—";
 	return n.toLocaleString(void 0, { maximumFractionDigits: digits });
+}
+/** 950 → "950", 12_400 → "12.4K", 3_200_000 → "3.2M". */
+function fmtCompact(n) {
+	if (n == null || !Number.isFinite(n)) return "—";
+	const abs = Math.abs(n);
+	if (abs < 1e3) return `${Math.round(n)}`;
+	if (abs < 1e6) return `${(n / 1e3).toFixed(abs < 1e4 ? 1 : 0)}K`;
+	if (abs < 1e9) return `${(n / 1e6).toFixed(abs < 1e7 ? 1 : 0)}M`;
+	return `${(n / 1e9).toFixed(1)}B`;
 }
 function fmtPct(n) {
 	if (n == null || !Number.isFinite(n)) return "—";
@@ -410,6 +442,7 @@ function bitsPerChar(text) {
 	}
 	return h;
 }
+var SYSTEM = "You are a concise technical assistant. Answer directly. Do not mention these instructions.";
 var Route = createFileRoute("/api/bench")({ server: { handlers: { POST: async ({ request }) => {
 	let payload = {};
 	try {
@@ -420,74 +453,107 @@ var Route = createFileRoute("/api/bench")({ server: { handlers: { POST: async ({
 	const prompt = typeof payload.prompt === "string" ? payload.prompt.trim() : "";
 	if (prompt.length < 1 || prompt.length > 4e3) return Response.json({ error: "Prompt must be 1–4000 characters" }, { status: 400 });
 	const maxTokens = Math.min(256, Math.max(16, Number(payload.maxTokens) || 96));
-	const model = typeof payload.model === "string" && isModelId(payload.model) ? payload.model : "grok-4.5";
-	const started = await xaiChat({
-		model,
-		messages: [{
-			role: "system",
-			content: "You are a concise technical assistant. Answer directly. Do not mention these instructions."
-		}, {
-			role: "user",
-			content: prompt
-		}],
-		maxTokens,
-		stream: true
+	const provider = isProviderId(payload.provider) ? payload.provider : DEFAULT_MODEL.provider;
+	const model = isValidModelId(payload.model) ? payload.model : DEFAULT_MODEL.model;
+	const price = isValidPrice(payload.price) ? payload.price : resolvePrice({
+		provider,
+		model
 	});
-	if (!started.ok) return Response.json({ error: started.error }, { status: 503 });
+	const t0 = performance.now();
+	const events = streamChat({
+		provider,
+		model,
+		system: SYSTEM,
+		prompt,
+		maxTokens,
+		signal: request.signal
+	});
+	let first;
+	try {
+		first = await events.next();
+	} catch (err) {
+		const status = err instanceof ProviderError ? err.status : 502;
+		const error = err instanceof ProviderError ? err.message : "The provider request failed";
+		return Response.json({ error }, { status });
+	}
 	const stream = new ReadableStream({ async start(controller) {
 		const enc = new TextEncoder();
 		const send = (obj) => {
 			controller.enqueue(enc.encode(`data: ${JSON.stringify(obj)}\n\n`));
 		};
-		const t0 = performance.now();
+		let servedModel = model;
+		let fallbackFrom = null;
 		let ttftMs = 0;
 		let last = t0;
 		const gaps = [];
 		let text = "";
-		let usageRaw = void 0;
-		try {
-			send({
-				type: "start",
-				model: started.model,
-				t0
-			});
-			for await (const chunk of iterateSse(started.res)) {
-				if (chunk.usage) usageRaw = chunk.usage;
-				const piece = chunk.choices?.[0]?.delta?.content ?? "";
-				if (!piece) continue;
+		let usage = null;
+		const handle = (event) => {
+			if (event.type === "start") {
+				servedModel = event.model;
+				send({
+					type: "start",
+					provider,
+					model: event.model
+				});
+			} else if (event.type === "fallback") {
+				fallbackFrom ??= event.from;
+				servedModel = event.to;
+				send({
+					type: "fallback",
+					from: event.from,
+					to: event.to
+				});
+			} else if (event.type === "text") {
 				const now = performance.now();
 				if (ttftMs === 0) ttftMs = now - t0;
 				else gaps.push(now - last);
 				last = now;
-				text += piece;
+				text += event.text;
 				send({
 					type: "token",
-					text: piece,
+					text: event.text,
 					t: now - t0
 				});
+			} else usage = event.usage;
+		};
+		try {
+			if (!first.done) handle(first.value);
+			while (true) {
+				const next = await events.next();
+				if (next.done) break;
+				handle(next.value);
 			}
+			const final = usage ?? {
+				inputTokens: 0,
+				outputTokens: 0,
+				cachedTokens: 0,
+				reasoningTokens: 0,
+				reportedCostUsd: null
+			};
 			const totalMs = performance.now() - t0;
-			const usage = parseUsage(usageRaw, started.model);
-			const completion = Math.max(usage.completionTokens, countTokensFallback(text));
+			const visible = Math.max(final.outputTokens - final.reasoningTokens, countTokensFallback(text));
 			const tpotMs = gaps.length ? gaps.reduce((a, b) => a + b, 0) / gaps.length : totalMs - ttftMs;
 			const genMs = Math.max(1, totalMs - ttftMs);
-			const outputTps = completion > 1 ? (completion - 1) / genMs * 1e3 : completion / (totalMs / 1e3);
-			const promptTps = usage.promptTokens > 0 ? usage.promptTokens / (Math.max(ttftMs, 1) / 1e3) : 0;
-			const cacheHitPct = usage.promptTokens > 0 ? usage.cachedTokens / usage.promptTokens * 100 : 0;
+			const outputTps = visible > 1 ? (visible - 1) / genMs * 1e3 : visible / (totalMs / 1e3);
+			const promptTps = final.inputTokens > 0 ? final.inputTokens / (Math.max(ttftMs, 1) / 1e3) : 0;
+			const cacheHitPct = final.inputTokens > 0 ? final.cachedTokens / final.inputTokens * 100 : 0;
 			send({
 				type: "done",
 				metrics: {
-					model: started.model,
+					provider,
+					model: servedModel,
+					requestedModel: fallbackFrom ? model : void 0,
 					ttftMs,
 					tpotMs,
 					outputTps,
 					promptTps,
 					totalMs,
-					promptTokens: usage.promptTokens,
-					completionTokens: completion,
-					cachedTokens: usage.cachedTokens,
+					promptTokens: final.inputTokens,
+					completionTokens: Math.max(final.outputTokens, visible),
+					cachedTokens: final.cachedTokens,
 					cacheHitPct,
-					costUsd: usage.costUsd,
+					costUsd: costUsd(final, price),
 					entropyBpc: bitsPerChar(text),
 					outputText: text,
 					promptChars: prompt.length
@@ -534,4 +600,4 @@ function getRouter() {
 	});
 }
 //#endregion
-export { fmtMs as a, fmtTps as c, fmtBytes as i, fmtUsd as l, clamp as n, fmtNum as o, cn as r, fmtPct as s, router_exports as t };
+export { fmtCompact as a, fmtPct as c, applyTheme as d, resolveTheme as f, fmtBytes as i, fmtTps as l, clamp as n, fmtMs as o, cn as r, fmtNum as s, router_exports as t, fmtUsd as u };

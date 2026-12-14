@@ -1,14 +1,8 @@
-import { n as TSS_SERVER_FUNCTION, t as createServerFn } from "./ssr.mjs";
-import { o as isModelId } from "./models-1pMUrgZU.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/eval-DHiTu89s.js
-var createServerRpc = (serverFnMeta, splitImportFn) => {
-	const url = "/_serverFn/" + serverFnMeta.id;
-	return Object.assign(splitImportFn, {
-		url,
-		serverFnMeta,
-		[TSS_SERVER_FUNCTION]: true
-	});
-};
+import { r as isProviderId } from "./providers-BIiBD6Nu.mjs";
+import { t as createServerFn } from "./ssr.mjs";
+import { t as createServerRpc } from "./createServerRpc-A6pJPYTF.mjs";
+import { a as costUsd, c as isValidPrice, f as resolvePrice, s as isValidModelId, t as DEFAULT_MODEL } from "./models-CYRlKFMJ.mjs";
+//#region node_modules/.nitro/vite/services/ssr/assets/eval-C9dvBNIt.js
 var MMLU_ITEMS = [
 	{
 		id: "m1",
@@ -210,12 +204,13 @@ var RAG_DOCS = [
 	{
 		id: "d4",
 		title: "Pricing",
-		text: "Grok 4.5 API pricing is $2.00 per million input tokens and $6.00 per million output tokens below 200k prompt tokens. Cached input is $0.50 per million.",
+		text: "The Helix reference model is priced at $2.00 per million input tokens and $6.00 per million output tokens below 200k prompt tokens. Cached input is $0.50 per million.",
 		tags: [
 			"price",
-			"grok",
+			"reference",
 			"tokens",
-			"cached"
+			"cached",
+			"input"
 		]
 	},
 	{
@@ -240,7 +235,7 @@ var RAG_DOCS = [
 		]
 	}
 ];
-var RAG_QUERY = "What is TTFT, and what does Helix charge for Grok input tokens?";
+var RAG_QUERY = "What is TTFT, and what does Helix charge for reference-model input tokens?";
 var RAG_RELEVANT = /* @__PURE__ */ new Set(["d2", "d4"]);
 function retrieveDocs(query, k = 4) {
 	const terms = query.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length > 2);
@@ -271,28 +266,6 @@ function answerRelevance(answer, query) {
 	if (q.length === 0) return 0;
 	const a = answer.toLowerCase();
 	return q.filter((w) => a.includes(w)).length / q.length;
-}
-async function complete(model, prompt, maxTokens) {
-	const { parseUsage, xaiChat } = await import("./xai-CodOQAkd.mjs").then((n) => n.i);
-	const started = await xaiChat({
-		model,
-		messages: [{
-			role: "system",
-			content: "Follow the user format exactly. No preamble, no markdown fences unless asked for code only."
-		}, {
-			role: "user",
-			content: prompt
-		}],
-		maxTokens
-	});
-	if (!started.ok) return started;
-	const body = await started.res.json();
-	return {
-		ok: true,
-		text: body.choices?.[0]?.message?.content ?? "",
-		usage: parseUsage(body.usage, started.model),
-		model: started.model
-	};
 }
 function letterOf(text) {
 	const m = text.trim().match(/^[A-D]/i);
@@ -353,15 +326,66 @@ function entropy(text) {
 	}
 	return h;
 }
+async function complete(target, prompt, maxTokens) {
+	const { completeChat } = await import("./registry-DMKcAjyo.mjs").then((n) => n.t);
+	const { ProviderError } = await import("./chat-DCupMk28.mjs").then((n) => n.n);
+	try {
+		const res = await completeChat({
+			provider: target.provider,
+			model: target.model,
+			system: "Follow the user format exactly. No preamble, no markdown fences unless asked for code only.",
+			prompt,
+			maxTokens
+		});
+		return {
+			ok: true,
+			text: res.text,
+			usage: res.usage,
+			model: res.model
+		};
+	} catch (err) {
+		return {
+			ok: false,
+			error: err instanceof ProviderError ? err.message : "The provider request failed"
+		};
+	}
+}
+function tally(usages, price) {
+	let cost = 0;
+	let input = 0;
+	let output = 0;
+	for (const u of usages) {
+		input += u.inputTokens;
+		output += u.outputTokens;
+		const c = costUsd(u, price);
+		cost = c == null || cost == null ? null : cost + c;
+	}
+	return {
+		costUsd: cost,
+		tokens: {
+			input,
+			output
+		}
+	};
+}
 var runEvalSuite_createServerFn_handler = createServerRpc({
 	id: "a88cc7d4b39ffdfbb64eecc6eaed2f41226f281c8d1accde7a01385783b63d7a",
 	name: "runEvalSuite",
 	filename: "src/lib/llm/eval.ts"
 }, (opts) => runEvalSuite.__executeServer(opts));
 var runEvalSuite = createServerFn({ method: "POST" }).validator((input) => input).handler(runEvalSuite_createServerFn_handler, async ({ data }) => {
-	const model = isModelId(data.model) ? data.model : "grok-4.5";
+	const provider = isProviderId(data.provider) ? data.provider : DEFAULT_MODEL.provider;
+	const modelId = isValidModelId(data.model) ? data.model : DEFAULT_MODEL.model;
+	const target = {
+		provider,
+		model: modelId,
+		price: isValidPrice(data.price) ? data.price : resolvePrice({
+			provider,
+			model: modelId
+		})
+	};
 	if (data.suite === "mmlu") {
-		const res = await complete(model, `Answer each multiple-choice question with the letter only, one per line as "1. X".\n\n${MMLU_ITEMS.map((q, i) => `${i + 1}. (${q.subject}) ${q.question}\nA. ${q.choices[0]}\nB. ${q.choices[1]}\nC. ${q.choices[2]}\nD. ${q.choices[3]}`).join("\n\n")}`, 80);
+		const res = await complete(target, `Answer each multiple-choice question with the letter only, one per line as "1. X".\n\n${MMLU_ITEMS.map((q, i) => `${i + 1}. (${q.subject}) ${q.question}\nA. ${q.choices[0]}\nB. ${q.choices[1]}\nC. ${q.choices[2]}\nD. ${q.choices[3]}`).join("\n\n")}`, 80);
 		if (!res.ok) return res;
 		const lines = res.text.split("\n").map((l) => letterOf(l));
 		let passed = 0;
@@ -374,17 +398,18 @@ var runEvalSuite = createServerFn({ method: "POST" }).validator((input) => input
 		return {
 			ok: true,
 			suite: "mmlu",
+			provider,
 			model: res.model,
 			passed,
 			total: MMLU_ITEMS.length,
 			score: passed / MMLU_ITEMS.length,
 			notes,
-			costUsd: res.usage.costUsd,
+			...tally([res.usage], target.price),
 			entropyBpc: entropy(res.text)
 		};
 	}
 	if (data.suite === "gsm8k") {
-		const res = await complete(model, `Solve each. Reply with one line per item as "1. <number>" — the number only after the dot.\n\n${GSM_ITEMS.map((q, i) => `${i + 1}. ${q.question}`).join("\n")}`, 80);
+		const res = await complete(target, `Solve each. Reply with one line per item as "1. <number>" — the number only after the dot.\n\n${GSM_ITEMS.map((q, i) => `${i + 1}. ${q.question}`).join("\n")}`, 80);
 		if (!res.ok) return res;
 		const lines = res.text.split("\n");
 		let passed = 0;
@@ -397,12 +422,13 @@ var runEvalSuite = createServerFn({ method: "POST" }).validator((input) => input
 		return {
 			ok: true,
 			suite: "gsm8k",
+			provider,
 			model: res.model,
 			passed,
 			total: GSM_ITEMS.length,
 			score: passed / GSM_ITEMS.length,
 			notes,
-			costUsd: res.usage.costUsd,
+			...tally([res.usage], target.price),
 			entropyBpc: entropy(res.text)
 		};
 	}
@@ -410,14 +436,14 @@ var runEvalSuite = createServerFn({ method: "POST" }).validator((input) => input
 		let passed = 0;
 		let total = 0;
 		const notes = [];
-		let cost = 0;
-		let usedModel = model;
+		const usages = [];
+		let usedModel = target.model;
 		let blob = "";
 		for (const item of CODE_ITEMS) {
-			const res = await complete(model, `${item.prompt}\nReturn only the function source. No markdown.`, 120);
+			const res = await complete(target, `${item.prompt}\nReturn only the function source. No markdown.`, 120);
 			if (!res.ok) return res;
 			usedModel = res.model;
-			cost += res.usage.costUsd;
+			usages.push(res.usage);
 			blob += res.text;
 			const src = extractFn(res.text, item.name);
 			total += item.tests.length;
@@ -432,18 +458,19 @@ var runEvalSuite = createServerFn({ method: "POST" }).validator((input) => input
 		return {
 			ok: true,
 			suite: "humaneval",
+			provider,
 			model: usedModel,
 			passed,
 			total,
 			score: total ? passed / total : 0,
 			notes,
-			costUsd: cost,
+			...tally(usages, target.price),
 			entropyBpc: entropy(blob)
 		};
 	}
 	const retrieved = retrieveDocs(RAG_QUERY, 4);
 	const ids = retrieved.map((r) => r.doc.id);
-	const res = await complete(model, `Answer using only the context. If the context is insufficient, say you don't know.\n\nContext:\n${retrieved.map((r) => `[${r.doc.id}] ${r.doc.title}: ${r.doc.text}`).join("\n")}\n\nQuestion: ${RAG_QUERY}`, 160);
+	const res = await complete(target, `Answer using only the context. If the context is insufficient, say you don't know.\n\nContext:\n${retrieved.map((r) => `[${r.doc.id}] ${r.doc.title}: ${r.doc.text}`).join("\n")}\n\nQuestion: ${RAG_QUERY}`, 160);
 	if (!res.ok) return res;
 	const ctxJoin = retrieved.map((r) => r.doc.text).join(" ");
 	const extra = {
@@ -456,12 +483,13 @@ var runEvalSuite = createServerFn({ method: "POST" }).validator((input) => input
 	return {
 		ok: true,
 		suite: "rag",
+		provider,
 		model: res.model,
 		passed: Math.round(score * 3),
 		total: 3,
 		score,
 		notes: [`Retrieved ${ids.join(", ")}`],
-		costUsd: res.usage.costUsd,
+		...tally([res.usage], target.price),
 		entropyBpc: entropy(res.text),
 		extra
 	};
