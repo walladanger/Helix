@@ -87,7 +87,7 @@ var HEADERS = { TSS_SHELL: "X-TSS_SHELL" };
 * the dev styles URL for route-scoped CSS collection.
 */
 async function getStartManifest(matchedRoutes) {
-	const { tsrStartManifest } = await import("../_tanstack-start-manifest_v-DKQYw8VI.mjs");
+	const { tsrStartManifest } = await import("../_tanstack-start-manifest_v-ZNIGfMoq.mjs");
 	const startManifest = tsrStartManifest();
 	let routes = startManifest.routes;
 	routes[rootRouteId];
@@ -106,20 +106,10 @@ async function getStartManifest(matchedRoutes) {
 		routes: manifestRoutes
 	};
 }
-var manifest = {
-	"2a9ccb676764be6e0ddea48af89bdee7928136f716ecdaa35f22726aa721eabc": {
-		functionName: "listProviderModels_createServerFn_handler",
-		importer: () => import("./provider-fns-BT-kVZtZ.mjs")
-	},
-	"a88cc7d4b39ffdfbb64eecc6eaed2f41226f281c8d1accde7a01385783b63d7a": {
-		functionName: "runEvalSuite_createServerFn_handler",
-		importer: () => import("./eval-C9dvBNIt.mjs")
-	},
-	"e462ecfa372f3839e93f4556613f1f612a049563d984a2fd1026165acd50079f": {
-		functionName: "getProviderStatus_createServerFn_handler",
-		importer: () => import("./provider-fns-BT-kVZtZ.mjs")
-	}
-};
+var manifest = { "a88cc7d4b39ffdfbb64eecc6eaed2f41226f281c8d1accde7a01385783b63d7a": {
+	functionName: "runEvalSuite_createServerFn_handler",
+	importer: () => import("./eval-DHiTu89s.mjs")
+} };
 async function getServerFnById(id, access) {
 	const serverFnInfo = manifest[id];
 	if (!serverFnInfo) throw new Error("Server function info not found for " + id);
@@ -1387,7 +1377,7 @@ var getBaseManifest = getProdBaseManifest;
 var createEarlyHintsForRequest = createEarlyHintsCollector;
 async function loadEntries() {
 	const [routerEntry, startEntry, pluginAdapters] = await Promise.all([
-		import("./router-BO5MAF22.mjs").then((n) => n.t),
+		import("./router-DexoqVMW.mjs").then((n) => n.t),
 		import("./start-5Z2QO8AU.mjs"),
 		import("./empty-plugin-adapters-D9UWiqvJ.mjs")
 	]);

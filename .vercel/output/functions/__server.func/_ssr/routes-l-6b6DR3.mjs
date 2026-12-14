@@ -1,13 +1,12 @@
 import { i as __toESM } from "../_runtime.mjs";
-import { i as providerMeta, n as PROVIDERS, r as isProviderId, t as FAMILIES } from "./providers-BIiBD6Nu.mjs";
 import { R as require_react, v as require_jsx_runtime } from "../_libs/@tanstack/react-router+[...].mjs";
 import { n as TSS_SERVER_FUNCTION, r as getServerFnById, t as createServerFn } from "./ssr.mjs";
-import { d as priceKey, f as resolvePrice, i as catalogModel, l as modelLabel, n as GPU_PROFILES, o as gpuMeta, r as SERVING_ARCH, s as isValidModelId, t as DEFAULT_MODEL, u as modelsFor } from "./models-CYRlKFMJ.mjs";
+import { a as gpuMeta, i as SERVING_ARCH, n as GPU_PROFILES, r as MODELS, s as modelMeta, t as DEFAULT_MODEL } from "./models-1pMUrgZU.mjs";
 import { a as Settings2, c as Minus, d as FlaskConical, f as Cpu, i as Square, l as Leaf, o as Search, p as Activity, r as Trash2, s as Power, t as X, u as Gauge } from "../_libs/lucide-react.mjs";
-import { a as fmtCompact, c as fmtPct, d as applyTheme, f as resolveTheme, i as fmtBytes, l as fmtTps, n as clamp, o as fmtMs, r as cn, s as fmtNum, u as fmtUsd } from "./router-BO5MAF22.mjs";
+import { a as fmtMs, c as fmtTps, i as fmtBytes, l as fmtUsd, n as clamp, o as fmtNum, r as cn, s as fmtPct } from "./router-DexoqVMW.mjs";
 import { n as create, t as persist } from "../_libs/zustand.mjs";
 import { a as Area, c as ReferenceLine, i as XAxis, l as ResponsiveContainer, n as LineChart, o as Line, r as YAxis, s as CartesianGrid, t as AreaChart, u as Tooltip } from "../_libs/recharts+[...].mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/routes-BzCKSTKb.js
+//#region node_modules/.nitro/vite/services/ssr/assets/routes-l-6b6DR3.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 function Button({ variant = "primary", className, type = "button", ...props }) {
@@ -23,9 +22,7 @@ async function runBench(opts) {
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({
 			prompt: opts.prompt,
-			provider: opts.provider,
 			model: opts.model,
-			price: opts.price ?? void 0,
 			maxTokens: opts.maxTokens ?? 96
 		}),
 		signal: opts.signal
@@ -51,37 +48,18 @@ async function runBench(opts) {
 			const payload = JSON.parse(line.slice(5).trim());
 			if (payload.type === "start") opts.live?.onStart?.(payload.model);
 			if (payload.type === "token") opts.live?.onToken(payload.text);
-			if (payload.type === "fallback") opts.live?.onFallback?.(payload.from, payload.to);
 			if (payload.type === "error") throw new Error(payload.error);
 			if (payload.type === "done") metrics = {
 				...payload.metrics,
-				provider: payload.metrics.provider ?? opts.provider,
 				id: crypto.randomUUID(),
-				at: Date.now()
+				at: Date.now(),
+				model: payload.metrics.model
 			};
 		}
 	}
 	if (!metrics) throw new Error("Incomplete bench stream");
 	return metrics;
 }
-function emptyUsage() {
-	return Object.fromEntries(PROVIDERS.map((p) => [p.id, {
-		calls: 0,
-		inputTokens: 0,
-		outputTokens: 0,
-		costUsd: 0,
-		unpricedCalls: 0
-	}]));
-}
-var DEFAULT_SETTINGS = {
-	provider: DEFAULT_MODEL.provider,
-	model: DEFAULT_MODEL.model,
-	gpu: "h100",
-	kwhUsd: .14,
-	carbonGPerKwh: 385,
-	theme: "system",
-	prices: {}
-};
 var DEFAULTS = {
 	telemetry: {
 		id: "telemetry",
@@ -153,7 +131,12 @@ var useDesk = create()(persist((set, get) => ({
 	asleep: false,
 	search: "",
 	zTop: 20,
-	settings: DEFAULT_SETTINGS,
+	settings: {
+		model: DEFAULT_MODEL,
+		gpu: "h100",
+		kwhUsd: .14,
+		carbonGPerKwh: 385
+	},
 	history: [],
 	quality: null,
 	liveText: "",
@@ -161,9 +144,6 @@ var useDesk = create()(persist((set, get) => ({
 	liveError: null,
 	host: null,
 	notice: null,
-	usage: emptyUsage(),
-	providerStatus: null,
-	liveModels: {},
 	openApp: (id) => {
 		const { windows, zTop } = get();
 		const existing = windows.find((w) => w.id === id);
@@ -268,17 +248,10 @@ var useDesk = create()(persist((set, get) => ({
 		...get().settings,
 		...p
 	} }),
-	pushRun: (m) => {
-		set({
-			history: [m, ...get().history].slice(0, 40),
-			notice: `Probe complete · ${m.outputTps.toFixed(1)} t/s · TTFT ${Math.round(m.ttftMs)} ms`
-		});
-		get().recordUsage(m.provider, {
-			inputTokens: m.promptTokens,
-			outputTokens: m.completionTokens,
-			costUsd: m.costUsd
-		});
-	},
+	pushRun: (m) => set({
+		history: [m, ...get().history].slice(0, 40),
+		notice: `Probe complete · ${m.outputTps.toFixed(1)} t/s · TTFT ${Math.round(m.ttftMs)} ms`
+	}),
 	setQuality: (q) => set({ quality: q }),
 	setLive: (p) => set({
 		liveText: p.text ?? get().liveText,
@@ -291,154 +264,19 @@ var useDesk = create()(persist((set, get) => ({
 		history: [],
 		quality: null,
 		notice: "History cleared"
-	}),
-	recordUsage: (provider, u) => {
-		if (!isProviderId(provider)) return;
-		const usage = get().usage;
-		const prev = usage[provider] ?? emptyUsage()[provider];
-		set({ usage: {
-			...usage,
-			[provider]: {
-				calls: prev.calls + 1,
-				inputTokens: prev.inputTokens + Math.max(0, u.inputTokens),
-				outputTokens: prev.outputTokens + Math.max(0, u.outputTokens),
-				costUsd: prev.costUsd + (u.costUsd ?? 0),
-				unpricedCalls: prev.unpricedCalls + (u.costUsd == null ? 1 : 0)
-			}
-		} });
-	},
-	resetUsage: () => set({
-		usage: emptyUsage(),
-		notice: "Usage reset"
-	}),
-	setProviderStatus: (providerStatus) => set({ providerStatus }),
-	setLiveModels: (provider, models) => set({ liveModels: {
-		...get().liveModels,
-		[provider]: models
-	} })
+	})
 }), {
 	name: "helix-desk-v1",
-	version: 1,
 	skipHydration: true,
 	partialize: (s) => ({
 		settings: s.settings,
 		history: s.history,
-		quality: s.quality,
-		usage: s.usage
-	}),
-	migrate: (persisted, version) => migratePersisted(persisted, version),
-	merge: (persisted, current) => {
-		const p = persisted ?? {};
-		return {
-			...current,
-			...p,
-			settings: {
-				...DEFAULT_SETTINGS,
-				...p.settings
-			},
-			usage: {
-				...emptyUsage(),
-				...p.usage
-			}
-		};
-	}
+		quality: s.quality
+	})
 }));
-/**
-* v0 saves predate provider support: every model was an xAI model and
-* every run was priced. Tag them with the xAI provider.
-*/
-function migratePersisted(persisted, version) {
-	const state = persisted ?? {};
-	if (version >= 1) return state;
-	const legacyProvider = (p) => isProviderId(p) ? p : "xai";
-	return {
-		...state,
-		settings: {
-			...DEFAULT_SETTINGS,
-			...state.settings,
-			provider: legacyProvider(state.settings?.provider),
-			model: state.settings?.model || DEFAULT_SETTINGS.model
-		},
-		history: (state.history ?? []).map((h) => ({
-			...h,
-			provider: legacyProvider(h.provider)
-		})),
-		quality: state.quality ? {
-			...state.quality,
-			provider: legacyProvider(state.quality.provider)
-		} : null,
-		usage: emptyUsage()
-	};
-}
-/** Provider identity without vendor branding: a two-letter monogram tile. */
-function ProviderMono({ id, large = false }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-		"aria-hidden": true,
-		className: cn("inline-flex shrink-0 items-center justify-center bg-ink/10 font-mono font-semibold uppercase tracking-wide text-ink", large ? "size-11 rounded-sm text-sm" : "size-5 rounded-xs text-[10px]"),
-		children: providerMeta(id).monogram
-	});
-}
-function ProviderBadge({ provider, model }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-		className: "inline-flex min-w-0 items-center gap-2 text-xs font-medium text-ink",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProviderMono, { id: provider }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "shrink-0",
-				children: providerMeta(provider).name
-			}),
-			model ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "text-muted",
-				"aria-hidden": true,
-				children: "·"
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "truncate font-mono font-normal text-muted",
-				children: model
-			})] }) : null
-		]
-	});
-}
-var STATUS_STYLE = {
-	ready: {
-		dot: "bg-ok",
-		text: "text-ok",
-		word: "Ready"
-	},
-	nokey: {
-		dot: "bg-warn",
-		text: "text-warn",
-		word: "No key"
-	},
-	error: {
-		dot: "bg-bad",
-		text: "text-bad",
-		word: "Error"
-	},
-	local: {
-		dot: "bg-muted",
-		text: "text-muted",
-		word: "Self-hosted"
-	},
-	checking: {
-		dot: "bg-faint",
-		text: "text-faint",
-		word: "Checking…"
-	}
-};
-/** Status always pairs a word with the dot. */
-function ProviderStatusTag({ kind, word }) {
-	const s = STATUS_STYLE[kind];
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-		className: cn("inline-flex shrink-0 items-center gap-1.5 text-xs", s.text),
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-			className: cn("size-1.5 rounded-full", s.dot),
-			"aria-hidden": true
-		}), word ?? s.word]
-	});
-}
 function Tile({ label, value, hint, tone = "ink" }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "rounded-md bg-ink/5 px-3 py-3 shadow-[var(--shadow-border)]",
+		className: "rounded-md bg-ink/5 px-3 py-3 shadow-[var(--shadow-border,0_0_0_1px_rgb(255_255_255/0.06))]",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "text-[11px] font-medium tracking-wide text-muted uppercase",
@@ -523,23 +361,17 @@ function BenchApp() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "flex h-full flex-col gap-4 p-4",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-					className: "text-lg font-semibold tracking-tight",
-					children: "Bench Lab"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "mt-0.5 text-sm text-muted",
-					children: "Stream a prompt and measure TTFT, TPOT, and t/s on the server."
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "mt-2",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProviderBadge, {
-						provider: settings.provider,
-						model: settings.model
-					})
-				})
-			] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+				className: "text-lg font-semibold tracking-tight",
+				children: "Bench Lab"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+				className: "mt-0.5 text-sm text-muted",
+				children: [
+					"Stream a prompt against ",
+					settings.model,
+					". TTFT, TPOT, and t/s are measured on the server."
+				]
+			})] }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "flex flex-wrap gap-2",
 				children: PRESETS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
@@ -562,7 +394,7 @@ function BenchApp() {
 					onChange: (e) => setPrompt(e.target.value),
 					rows: 5,
 					maxLength: 4e3,
-					className: "w-full resize-none rounded-md bg-dusk px-3 py-2.5 text-sm leading-relaxed text-ink outline-none ring-1 ring-ink/10 focus:ring-accent/70"
+					className: "w-full resize-none rounded-md bg-dusk px-3 py-2.5 text-sm leading-relaxed text-ink outline-none ring-1 ring-ink/10 focus:ring-accent/50"
 				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -587,12 +419,6 @@ function BenchApp() {
 				className: "text-sm text-bad",
 				children: liveError
 			}) : null,
-			last?.requestedModel ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Note, { children: [
-				last.requestedModel,
-				" declined the last prompt, so the provider answered with ",
-				last.model,
-				". Its numbers are shown below."
-			] }) : null,
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Section, {
 				title: "Stream",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("pre", {
@@ -627,8 +453,7 @@ function BenchApp() {
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, {
 						label: "Cost",
-						value: fmtUsd(last.costUsd),
-						hint: last.costUsd == null ? "pricing not set" : void 0
+						value: fmtUsd(last.costUsd)
 					})
 				]
 			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Note, { children: "Prompt processing throughput is tokens in the prompt divided by TTFT. On a hosted API that includes queueing, so treat it as a lower bound." })
@@ -646,9 +471,7 @@ async function run(prompt, maxTokens) {
 	try {
 		const metrics = await runBench({
 			prompt,
-			provider: settings.provider,
 			model: settings.model,
-			price: resolvePrice(settings, settings.prices),
 			maxTokens,
 			live: { onToken: (piece) => setLive({ text: useDesk.getState().liveText + piece }) }
 		});
@@ -713,21 +536,19 @@ function CostApp() {
 	const settings = useDesk((s) => s.settings);
 	const last = history[0];
 	const gpu = gpuMeta(settings.gpu);
-	const label = modelLabel(settings);
-	const price = resolvePrice(settings, settings.prices);
-	const spend = history.reduce((a, r) => a + (r.costUsd ?? 0), 0);
-	const unpriced = history.filter((r) => r.costUsd == null).length;
+	const model = modelMeta(settings.model);
+	const spend = history.reduce((a, r) => a + r.costUsd, 0);
 	const tokens = history.reduce((a, r) => a + r.promptTokens + r.completionTokens, 0);
 	const sm = last ? smEfficiency(last.outputTps, last.promptTokens + last.completionTokens, settings.gpu) : null;
 	const kwh = last ? energyKwh(last.totalMs, settings.gpu, sm?.smPct ?? 40) : 0;
 	const gCo2 = carbonG(kwh, settings.carbonGPerKwh);
 	const tokLast = last ? last.completionTokens + last.promptTokens : 0;
-	const per1k = last?.costUsd != null && tokLast ? last.costUsd / (tokLast / 1e3) : null;
+	const per1k = last && tokLast ? last.costUsd / (tokLast / 1e3) : 0;
 	const watts = gpu.tdpW * ((sm?.smPct ?? 40) / 100);
 	const energyPer1kTok = last && tokLast ? kwh / tokLast * 1e3 : 0;
 	const chart = [...history].reverse().map((r, i) => ({
 		i: i + 1,
-		usd: r.costUsd ?? 0,
+		usd: r.costUsd,
 		cum: 0
 	}));
 	let acc = 0;
@@ -746,9 +567,9 @@ function CostApp() {
 				children: [
 					"API invoice plus an energy model for a ",
 					gpu.name,
-					", priced at ",
-					label,
-					" rates."
+					" at ",
+					model.label,
+					" list prices."
 				]
 			})] }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -761,16 +582,16 @@ function CostApp() {
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, {
 						label: "Session",
 						value: fmtUsd(spend),
-						hint: unpriced ? `${history.length} runs · ${unpriced} unpriced` : `${history.length} runs`
+						hint: `${history.length} runs`
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, {
 						label: "$ / 1K tok",
 						value: fmtUsd(per1k)
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, {
-						label: "Rate / 1M",
-						value: price ? `$${price.inputPerM} / $${price.outputPerM}` : "—",
-						hint: price ? `cache $${price.cachedPerM ?? price.inputPerM}` : "pricing not set"
+						label: "List / 1M",
+						value: `$${model.inputPerM} / $${model.outputPerM}`,
+						hint: `cache $${model.cachedPerM}`
 					})
 				]
 			}),
@@ -811,7 +632,7 @@ function CostApp() {
 							data: chart,
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CartesianGrid, {
-									stroke: "var(--color-chart-grid)",
+									stroke: "rgb(243 244 246 / 0.06)",
 									vertical: false
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(XAxis, {
@@ -821,7 +642,7 @@ function CostApp() {
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tooltip, {
 									contentStyle: {
 										background: "var(--color-mica)",
-										border: "1px solid var(--color-hairline)",
+										border: "1px solid rgb(255 255 255 / 0.1)",
 										borderRadius: 8,
 										fontSize: 12
 									},
@@ -841,9 +662,9 @@ function CostApp() {
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Note, { children: [
-				"Financial cost uses the provider's billed amount when present, otherwise ",
-				label,
-				" rates from Settings; runs without a price count as \"—\". Energy assumes one ",
+				"Financial cost uses the API invoice when present, otherwise ",
+				model.label,
+				" list rates. Energy assumes one ",
 				gpu.name,
 				" at estimated SM util, electricity ",
 				fmtUsd(settings.kwhUsd),
@@ -902,19 +723,12 @@ function EvalApp() {
 		try {
 			const result = await runEvalSuite({ data: {
 				suite,
-				provider: settings.provider,
-				model: settings.model,
-				price: resolvePrice(settings, settings.prices)
+				model: settings.model
 			} });
 			if (!result.ok) {
 				setError(result.error);
 				return;
 			}
-			useDesk.getState().recordUsage(result.provider, {
-				inputTokens: result.tokens.input,
-				outputTokens: result.tokens.output,
-				costUsd: result.costUsd
-			});
 			applyQuality(result);
 			setLog((l) => [
 				`${result.suite}: ${result.passed}/${result.total} · ${fmtPct(result.score * 100)} · ${fmtUsd(result.costUsd)}`,
@@ -930,23 +744,13 @@ function EvalApp() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-5 p-4",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-					className: "text-lg font-semibold tracking-tight",
-					children: "Eval Suite"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "mt-0.5 text-sm text-muted",
-					children: "Compact, user-started slices — not the full public leaderboards. Each click is one API round."
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "mt-2",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProviderBadge, {
-						provider: settings.provider,
-						model: settings.model
-					})
-				})
-			] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+				className: "text-lg font-semibold tracking-tight",
+				children: "Eval Suite"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "mt-0.5 text-sm text-muted",
+				children: "Compact, user-started slices — not the full public leaderboards. Each click is one API round."
+			})] }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "grid grid-cols-2 gap-2 md:grid-cols-4",
 				children: [
@@ -1023,11 +827,9 @@ function EvalApp() {
 	});
 }
 function applyQuality(result) {
-	const stored = useDesk.getState().quality;
-	const prev = stored && stored.provider === result.provider && stored.model === result.model ? stored : null;
+	const prev = useDesk.getState().quality;
 	const next = {
 		at: Date.now(),
-		provider: result.provider,
 		model: result.model,
 		mmlu: prev?.mmlu ?? null,
 		gsm8k: prev?.gsm8k ?? null,
@@ -1057,7 +859,7 @@ var TICK = {
 };
 var TIP$1 = {
 	background: "var(--color-mica)",
-	border: "1px solid var(--color-hairline)",
+	border: "1px solid rgb(255 255 255 / 0.1)",
 	borderRadius: 8,
 	fontSize: 12
 };
@@ -1165,7 +967,7 @@ function HardwareApp() {
 							},
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CartesianGrid, {
-									stroke: "var(--color-chart-grid)",
+									stroke: "rgb(243 244 246 / 0.06)",
 									vertical: false
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(XAxis, {
@@ -1248,296 +1050,11 @@ function HardwareApp() {
 		]
 	});
 }
-/** Which providers have credentials on this server. Never returns a key. */
-var getProviderStatus = createServerFn({ method: "GET" }).handler(createSsrRpc("e462ecfa372f3839e93f4556613f1f612a049563d984a2fd1026165acd50079f"));
-/** The provider's live model list. User-initiated; spends no tokens. */
-var listProviderModels = createServerFn({ method: "POST" }).validator((input) => {
-	if (!isProviderId(input?.provider)) throw new Error("Unknown provider");
-	return { provider: input.provider };
-}).handler(createSsrRpc("2a9ccb676764be6e0ddea48af89bdee7928136f716ecdaa35f22726aa721eabc"));
-var inflight = null;
-/** Load which providers have keys on the server, once per page load. */
-function loadProviderStatus(force = false) {
-	if (inflight && !force) return inflight;
-	inflight = getProviderStatus().then((s) => useDesk.getState().setProviderStatus(s)).catch(() => {
-		inflight = null;
-	});
-	return inflight;
-}
-function useProviderStatus() {
-	const status = useDesk((s) => s.providerStatus);
-	(0, import_react.useEffect)(() => {
-		if (!status) loadProviderStatus();
-	}, [status]);
-	return status;
-}
-var FIELD = "h-11 w-full rounded-sm bg-dusk px-3 text-sm text-ink outline-none ring-1 ring-ink/10 focus-visible:ring-2 focus-visible:ring-accent";
-function priceText(p) {
-	return p ? `$${p.inputPerM}/$${p.outputPerM} per 1M` : "pricing not set";
-}
-/** Model ids to offer for a provider: catalog, env list, live list, current. */
-function optionIds(provider, extra) {
-	const ids = [
-		...modelsFor(provider).map((m) => m.id),
-		...extra.env,
-		...extra.live,
-		...extra.current ? [extra.current] : []
-	];
-	return [...new Set(ids)];
-}
-function ModelPicker() {
-	const settings = useDesk((s) => s.settings);
-	const patch = useDesk((s) => s.patchSettings);
-	const statuses = useDesk((s) => s.providerStatus);
-	const liveModels = useDesk((s) => s.liveModels);
-	const setLiveModels = useDesk((s) => s.setLiveModels);
-	const [draft, setDraft] = (0, import_react.useState)(settings.model);
-	const [loading, setLoading] = (0, import_react.useState)(false);
-	const [listError, setListError] = (0, import_react.useState)(null);
-	(0, import_react.useEffect)(() => setDraft(settings.model), [settings.model]);
-	const status = statuses?.find((s) => s.id === settings.provider);
-	const commitDraft = () => {
-		const next = draft.trim();
-		if (next === settings.model) return;
-		if (isValidModelId(next)) patch({ model: next });
-		else setDraft(settings.model);
-	};
-	async function loadModels() {
-		setLoading(true);
-		setListError(null);
-		try {
-			const res = await listProviderModels({ data: { provider: settings.provider } });
-			if (res.ok) setLiveModels(settings.provider, res.models);
-			else setListError(res.error);
-		} catch {
-			setListError("Could not load models");
-		} finally {
-			setLoading(false);
-		}
-	}
-	const meta = providerMeta(settings.provider);
-	const listed = liveModels[settings.provider]?.length ?? 0;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-3",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-				className: "block space-y-1.5 text-sm",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "text-muted",
-					children: "Model"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-					value: `${settings.provider}|${settings.model}`,
-					onChange: (e) => {
-						const value = e.target.value;
-						const cut = value.indexOf("|");
-						patch({
-							provider: value.slice(0, cut),
-							model: value.slice(cut + 1)
-						});
-					},
-					className: FIELD,
-					children: PROVIDERS.map((p) => {
-						const st = statuses?.find((s) => s.id === p.id);
-						const ids = optionIds(p.id, {
-							env: st?.envModels ?? [],
-							live: liveModels[p.id] ?? [],
-							current: settings.provider === p.id ? settings.model : void 0
-						});
-						const label = `${p.name}${st && !st.configured ? " (not set up)" : ""}`;
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("optgroup", {
-							label,
-							children: ids.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: `${p.id}|`,
-								disabled: true,
-								children: "Type a model id below"
-							}) : ids.map((id) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
-								value: `${p.id}|${id}`,
-								children: [
-									id,
-									" ·",
-									" ",
-									priceText(resolvePrice({
-										provider: p.id,
-										model: id
-									}, settings.prices))
-								]
-							}, id))
-						}, p.id);
-					})
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-end gap-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-					className: "block min-w-0 flex-1 space-y-1.5 text-sm",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "text-muted",
-						children: ["Model id at ", meta.name]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						value: draft,
-						onChange: (e) => setDraft(e.target.value),
-						onBlur: commitDraft,
-						onKeyDown: (e) => {
-							if (e.key === "Enter") commitDraft();
-						},
-						spellCheck: false,
-						autoComplete: "off",
-						className: `${FIELD} font-mono`
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-					variant: "ghost",
-					className: "h-11 shrink-0",
-					disabled: loading || !status?.configured,
-					onClick: () => void loadModels(),
-					children: loading ? "Loading…" : "Load models"
-				})]
-			}),
-			listError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "text-xs text-bad",
-				children: listError
-			}) : null,
-			listed > 0 && !listError ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-				className: "text-xs text-faint",
-				children: [
-					listed,
-					" models from ",
-					meta.name,
-					" added to the list."
-				]
-			}) : null,
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PriceEditor, {}, `${priceKey({
-				provider: settings.provider,
-				model: settings.model
-			})}:${JSON.stringify(settings.prices[priceKey({
-				provider: settings.provider,
-				model: settings.model
-			})] ?? null)}`)
-		]
-	});
-}
-function PriceEditor() {
-	const settings = useDesk((s) => s.settings);
-	const patch = useDesk((s) => s.patchSettings);
-	const ref = {
-		provider: settings.provider,
-		model: settings.model
-	};
-	const key = priceKey(ref);
-	const override = settings.prices[key];
-	const listPrice = catalogModel(ref.provider, ref.model)?.price ?? null;
-	const current = override ?? listPrice;
-	const [input, setInput] = (0, import_react.useState)(current ? String(current.inputPerM) : "");
-	const [output, setOutput] = (0, import_react.useState)(current ? String(current.outputPerM) : "");
-	const [cached, setCached] = (0, import_react.useState)(current?.cachedPerM != null ? String(current.cachedPerM) : "");
-	const parsed = {
-		inputPerM: Number(input),
-		outputPerM: Number(output),
-		cachedPerM: cached.trim() === "" ? null : Number(cached)
-	};
-	const valid = input.trim() !== "" && output.trim() !== "" && [
-		parsed.inputPerM,
-		parsed.outputPerM,
-		parsed.cachedPerM ?? 0
-	].every((n) => Number.isFinite(n) && n >= 0 && n < 1e4);
-	const save = () => {
-		if (valid) patch({ prices: {
-			...settings.prices,
-			[key]: parsed
-		} });
-	};
-	const clear = () => {
-		const next = { ...settings.prices };
-		delete next[key];
-		patch({ prices: next });
-	};
-	const numField = (label, value, set, hint) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-		className: "block min-w-0 space-y-1.5 text-sm",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-			className: "text-muted",
-			children: label
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-			type: "number",
-			inputMode: "decimal",
-			step: "0.01",
-			min: 0,
-			value,
-			placeholder: hint,
-			onChange: (e) => set(e.target.value),
-			className: `${FIELD} font-mono`
-		})]
-	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-2",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-				className: "text-sm text-muted",
-				children: [
-					"Price for ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "font-mono text-ink",
-						children: settings.model
-					}),
-					":",
-					" ",
-					override ? "your rates" : listPrice ? "list price" : "pricing not set"
-				]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "grid grid-cols-3 gap-2",
-				children: [
-					numField("Input $/1M", input, setInput),
-					numField("Output $/1M", output, setOutput),
-					numField("Cached $/1M", cached, setCached, "= input")
-				]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-wrap gap-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-					variant: "ghost",
-					className: "h-10",
-					disabled: !valid,
-					onClick: save,
-					children: "Save price"
-				}), override ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-					variant: "ghost",
-					className: "h-10",
-					onClick: clear,
-					children: listPrice ? "Use list price" : "Clear price"
-				}) : null]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Note, { children: "Cost uses the provider's billed amount when it reports one, otherwise these rates. Without a price, cost shows \"—\"." })
-		]
-	});
-}
-var THEMES = [
-	{
-		id: "system",
-		label: "System"
-	},
-	{
-		id: "light",
-		label: "Light"
-	},
-	{
-		id: "dark",
-		label: "Dark"
-	}
-];
-function statusOf(p, st) {
-	if (!st) return { kind: "checking" };
-	if (!st.configured) return p.baseUrlEnv ? {
-		kind: "nokey",
-		word: "Not set up"
-	} : { kind: "nokey" };
-	return p.keyOptional ? { kind: "local" } : { kind: "ready" };
-}
 function SettingsApp() {
 	const settings = useDesk((s) => s.settings);
 	const patch = useDesk((s) => s.patchSettings);
 	const clearHistory = useDesk((s) => s.clearHistory);
-	const resetUsage = useDesk((s) => s.resetUsage);
 	const history = useDesk((s) => s.history);
-	const statuses = useProviderStatus();
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "space-y-5 p-4",
 		children: [
@@ -1546,82 +1063,33 @@ function SettingsApp() {
 				children: "Settings"
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "mt-0.5 text-sm text-muted",
-				children: "Appearance, providers, model, serving GPU, and energy assumptions."
+				children: "Model, serving GPU, and energy assumptions."
 			})] }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Section, {
-				title: "Appearance",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					role: "radiogroup",
-					"aria-label": "Theme",
-					className: "inline-flex rounded-sm bg-dusk p-1 ring-1 ring-ink/10",
-					children: THEMES.map((t) => {
-						const on = settings.theme === t.id;
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							role: "radio",
-							"aria-checked": on,
-							onClick: () => patch({ theme: t.id }),
-							className: cn("h-9 rounded-xs px-4 text-sm transition-colors duration-150", on ? "bg-accent font-medium text-accent-fg" : "text-muted hover:text-ink"),
-							children: t.label
-						}, t.id);
-					})
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Note, { children: "System follows your device's light or dark setting." })]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Section, {
-				title: "Providers",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-					className: "space-y-2",
-					children: PROVIDERS.map((p) => {
-						const st = statuses?.find((s) => s.id === p.id);
-						const status = statusOf(p, st);
-						const family = FAMILIES.find((f) => f.id === p.family)?.label;
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-							className: "flex items-center gap-3 rounded-md bg-ink/5 p-3",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProviderMono, {
-									id: p.id,
-									large: true
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "min-w-0 flex-1",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-sm font-medium",
-											children: p.name
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-											className: "truncate font-mono text-xs text-muted",
-											children: [
-												p.baseUrlEnv ? `${p.baseUrlEnv} · ` : "",
-												p.keyEnv,
-												p.keyOptional ? " (optional)" : ""
-											]
-										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-											className: "text-xs text-faint",
-											children: family
-										})
-									]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProviderStatusTag, {
-									kind: status.kind,
-									word: status.word
-								})
-							]
-						}, p.id);
-					})
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Note, { children: "Keys live in server environment variables and never reach the browser. Set the variable on the server, then reload. The custom endpoint takes any OpenAI-compatible base URL, such as Ollama, vLLM or LM Studio." })]
-			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Section, {
 				title: "Model",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ModelPicker, {})
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+					value: settings.model,
+					onChange: (e) => patch({ model: e.target.value }),
+					className: "h-11 w-full rounded-sm bg-dusk px-3 text-sm text-ink outline-none ring-1 ring-ink/10",
+					children: MODELS.map((m) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
+						value: m.id,
+						children: [
+							m.label,
+							" · $",
+							m.inputPerM,
+							"/$",
+							m.outputPerM,
+							" per 1M"
+						]
+					}, m.id))
+				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Section, {
 				title: "Serving GPU (estimates)",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
 					value: settings.gpu,
 					onChange: (e) => patch({ gpu: e.target.value }),
-					className: "h-11 w-full rounded-sm bg-dusk px-3 text-sm text-ink outline-none ring-1 ring-ink/10 focus-visible:ring-2 focus-visible:ring-accent",
+					className: "h-11 w-full rounded-sm bg-dusk px-3 text-sm text-ink outline-none ring-1 ring-ink/10",
 					children: GPU_PROFILES.map((g) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("option", {
 						value: g.id,
 						children: [
@@ -1633,7 +1101,7 @@ function SettingsApp() {
 							" GB"
 						]
 					}, g.id))
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Note, { children: "Used for KV / VRAM / watt math. Hosted APIs do not expose the GPUs behind them." })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Note, { children: "Used for KV / VRAM / watt math. The hosted API does not expose cluster GPUs." })]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Section, {
 				title: "Energy",
@@ -1648,7 +1116,7 @@ function SettingsApp() {
 						min: 0,
 						value: settings.kwhUsd,
 						onChange: (e) => patch({ kwhUsd: Number(e.target.value) }),
-						className: "h-11 w-full rounded-sm bg-dusk px-3 font-mono text-ink outline-none ring-1 ring-ink/10 focus-visible:ring-2 focus-visible:ring-accent"
+						className: "h-11 w-full rounded-sm bg-dusk px-3 font-mono text-ink outline-none ring-1 ring-ink/10"
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
 					className: "block space-y-1.5 text-sm",
@@ -1661,7 +1129,7 @@ function SettingsApp() {
 						min: 0,
 						value: settings.carbonGPerKwh,
 						onChange: (e) => patch({ carbonGPerKwh: Number(e.target.value) }),
-						className: "h-11 w-full rounded-sm bg-dusk px-3 font-mono text-ink outline-none ring-1 ring-ink/10 focus-visible:ring-2 focus-visible:ring-accent"
+						className: "h-11 w-full rounded-sm bg-dusk px-3 font-mono text-ink outline-none ring-1 ring-ink/10"
 					})]
 				})]
 			}),
@@ -1670,17 +1138,10 @@ function SettingsApp() {
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 					className: "text-sm text-muted",
 					children: [history.length, " stored benches on this device."]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-wrap gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-						variant: "ghost",
-						onClick: clearHistory,
-						children: "Clear history"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-						variant: "ghost",
-						onClick: resetUsage,
-						children: "Reset usage"
-					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+					variant: "ghost",
+					onClick: clearHistory,
+					children: "Clear history"
 				})]
 			})
 		]
@@ -1701,7 +1162,7 @@ function RecycleApp() {
 var PROBE = "In two short sentences, define time-to-first-token and time-per-output-token for large language models.";
 var TIP = {
 	background: "var(--color-mica)",
-	border: "1px solid var(--color-hairline)",
+	border: "1px solid rgb(255 255 255 / 0.1)",
 	borderRadius: 8,
 	fontSize: 12
 };
@@ -1732,11 +1193,8 @@ function TelemetryApp() {
 					className: "text-lg font-semibold tracking-tight",
 					children: "LLM telemetry"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-					className: "mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-muted",
-					children: ["Live speed, memory, quality, and cost for", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ProviderBadge, {
-						provider: settings.provider,
-						model: settings.model
-					})]
+					className: "mt-0.5 text-sm text-muted",
+					children: ["Live speed, memory, quality, and cost for ", settings.model]
 				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex flex-wrap gap-2",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
@@ -1793,7 +1251,7 @@ function TelemetryApp() {
 							},
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CartesianGrid, {
-									stroke: "var(--color-chart-grid)",
+									stroke: "rgb(243 244 246 / 0.06)",
 									vertical: false
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(XAxis, {
@@ -1927,9 +1385,7 @@ async function probe() {
 	try {
 		const metrics = await runBench({
 			prompt: PROBE,
-			provider: settings.provider,
 			model: settings.model,
-			price: resolvePrice(settings, settings.prices),
 			maxTokens: 80,
 			live: { onToken: (piece) => {
 				setLive({ text: useDesk.getState().liveText + piece });
@@ -2128,209 +1584,6 @@ function HelixMark({ className }) {
 		]
 	});
 }
-/** Roll per-provider totals up into the three families, always all three. */
-function usageByFamily(usage) {
-	const rows = FAMILIES.map((f) => {
-		const members = PROVIDERS.filter((p) => p.family === f.id);
-		const sum = (pick) => members.reduce((acc, p) => acc + (usage[p.id] ? pick(usage[p.id]) : 0), 0);
-		const inputTokens = sum((u) => u.inputTokens);
-		const outputTokens = sum((u) => u.outputTokens);
-		return {
-			family: f.id,
-			label: f.label,
-			series: f.series,
-			calls: sum((u) => u.calls),
-			tokens: inputTokens + outputTokens,
-			inputTokens,
-			outputTokens,
-			costUsd: sum((u) => u.costUsd),
-			unpricedCalls: sum((u) => u.unpricedCalls),
-			share: 0
-		};
-	});
-	const total = rows.reduce((a, r) => a + r.tokens, 0);
-	return rows.map((r) => ({
-		...r,
-		share: total > 0 ? r.tokens / total : 0
-	}));
-}
-/**
-* Lay the slices out on a ring of `circumference`, starting at 12 o'clock,
-* with `gap` units between neighbouring non-empty slices.
-*/
-function donutArcs(rows, circumference, gap = 0) {
-	const live = rows.filter((r) => r.share > 0);
-	const gaps = live.length > 1 ? gap : 0;
-	let cursor = 0;
-	return live.map((r) => {
-		const span = r.share * circumference;
-		const arc = {
-			series: r.series,
-			length: Math.max(0, span - gaps),
-			offset: -cursor
-		};
-		cursor += span;
-		return arc;
-	});
-}
-var SERIES_VAR = {
-	1: "var(--color-series-1)",
-	2: "var(--color-series-2)",
-	3: "var(--color-series-3)"
-};
-function useFamilies() {
-	return usageByFamily(useDesk((s) => s.usage));
-}
-function Ring({ rows, size, stroke, className }) {
-	const r = (size - stroke) / 2;
-	const c = 2 * Math.PI * r;
-	const arcs = donutArcs(rows, c, size > 40 ? 2 : 1.5);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-		width: size,
-		height: size,
-		viewBox: `0 0 ${size} ${size}`,
-		className: cn("-rotate-90", className),
-		"aria-hidden": true,
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-			cx: size / 2,
-			cy: size / 2,
-			r,
-			fill: "none",
-			stroke: "var(--color-hairline)",
-			strokeWidth: stroke
-		}), arcs.map((a) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-			cx: size / 2,
-			cy: size / 2,
-			r,
-			fill: "none",
-			stroke: SERIES_VAR[a.series],
-			strokeWidth: stroke,
-			strokeDasharray: `${a.length} ${c - a.length}`,
-			strokeDashoffset: a.offset
-		}, a.series))]
-	});
-}
-function summary(rows) {
-	if (rows.reduce((a, r) => a + r.tokens, 0) === 0) return "Provider usage: no calls yet.";
-	return `Provider usage by tokens: ${rows.map((r) => `${r.label} ${Math.round(r.share * 100)}%`).join(", ")}.`;
-}
-function spend(r) {
-	if (r.calls === 0) return "—";
-	if (r.calls === r.unpricedCalls) return "pricing not set";
-	return fmtUsd(r.costUsd) + (r.unpricedCalls > 0 ? "+" : "");
-}
-/** Donut plus legend: all three provider families, always listed. Spend lives in UsageTable. */
-function UsageDonut({ compact = false }) {
-	const rows = useFamilies();
-	const total = rows.reduce((a, r) => a + r.tokens, 0);
-	const size = compact ? 88 : 112;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "flex items-center gap-4",
-		role: "group",
-		"aria-label": "Provider usage",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "relative shrink-0",
-			role: "img",
-			"aria-label": summary(rows),
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ring, {
-				rows,
-				size,
-				stroke: compact ? 12 : 14
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "absolute inset-0 flex flex-col items-center justify-center text-center",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "font-mono text-sm tabular leading-tight text-ink",
-					children: fmtCompact(total)
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "text-[11px] leading-tight text-muted",
-					children: "tokens"
-				})]
-			})]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-			className: "min-w-0 flex-1 space-y-1.5",
-			children: rows.map((r) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-				className: "flex items-center gap-2 text-xs",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "size-2.5 shrink-0 rounded-[2px]",
-						style: { background: SERIES_VAR[r.series] },
-						"aria-hidden": true
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "min-w-0 flex-1 truncate text-ink",
-						children: r.label
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "font-mono tabular text-muted",
-						children: total > 0 ? `${Math.round(r.share * 100)}%` : "0%"
-					})
-				]
-			}, r.family))
-		})]
-	});
-}
-/** 24px ring for the taskbar tray. */
-function UsageMiniRing() {
-	const rows = useFamilies();
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-		role: "img",
-		"aria-label": summary(rows),
-		className: "inline-flex",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ring, {
-			rows,
-			size: 22,
-			stroke: 4
-		})
-	});
-}
-/** Per-family detail used in the tray flyout. */
-function UsageTable() {
-	const rows = useFamilies();
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-		className: "w-full text-xs",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-			className: "text-left text-faint",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-					className: "pb-1 font-normal",
-					children: "Family"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-					className: "pb-1 text-right font-normal",
-					children: "Calls"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-					className: "pb-1 text-right font-normal",
-					children: "Tokens"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-					className: "pb-1 text-right font-normal",
-					children: "Spend"
-				})
-			]
-		}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", {
-			className: "font-mono tabular",
-			children: rows.map((r) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-					className: "py-0.5 font-sans text-ink",
-					children: r.label
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-					className: "py-0.5 text-right text-muted",
-					children: r.calls
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-					className: "py-0.5 text-right text-muted",
-					children: fmtCompact(r.tokens)
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-					className: "py-0.5 text-right text-muted",
-					children: spend(r)
-				})
-			] }, r.family))
-		})]
-	});
-}
 function Taskbar({ now }) {
 	const windows = useDesk((s) => s.windows);
 	const focused = useDesk((s) => s.focused);
@@ -2404,19 +1657,14 @@ function Taskbar({ now }) {
 					className: "ml-auto flex items-center pl-2",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
-						"aria-label": "Provider usage and system status",
-						"aria-expanded": flyout === "tray",
 						onClick: () => setFlyout(flyout === "tray" ? "none" : "tray"),
-						className: cn("flex h-11 items-center gap-2 rounded-sm px-2 text-left md:h-10", flyout === "tray" ? "bg-ink/12" : "hover:bg-ink/10"),
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UsageMiniRing, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "hidden sm:block",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "block font-mono text-xs tabular leading-tight text-ink",
-								children: last ? `${last.outputTps.toFixed(0)} t/s` : "idle"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "block text-xs text-faint",
-								children: notice ? "notice" : "usage"
-							})]
+						className: cn("hidden h-10 rounded-sm px-2 text-left sm:block", flyout === "tray" ? "bg-ink/12" : "hover:bg-ink/10"),
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "font-mono text-xs tabular leading-tight text-ink",
+							children: last ? `${last.outputTps.toFixed(0)} t/s` : "idle"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "text-xs text-faint",
+							children: notice ? "notice" : "GPU est."
 						})]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
@@ -2468,21 +1716,8 @@ function TrayFlyout() {
 	const notice = useDesk((s) => s.notice);
 	const setNotice = useDesk((s) => s.setNotice);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "absolute right-2 bottom-[calc(100%+8px)] w-[min(22rem,calc(100vw-1.5rem))] rounded-md bg-mica p-4 shadow-[var(--shadow-window)] md:right-16",
+		className: "absolute right-16 bottom-[calc(100%+8px)] w-72 rounded-md bg-mica p-4 shadow-[var(--shadow-window)]",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "text-sm font-medium",
-				children: "Provider usage"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "mt-3",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UsageDonut, {})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "mt-3",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(UsageTable, {})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "my-3 h-px bg-hairline" }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "text-sm font-medium",
 				children: "System"
@@ -2523,14 +1758,12 @@ function WindowFrame({ win }) {
 	const View = meta.View;
 	const drag = (0, import_react.useRef)(null);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-		className: cn("desk-window pointer-events-auto absolute z-20 flex flex-col overflow-hidden bg-mica text-ink shadow-[var(--shadow-window)]", win.maximized ? "inset-0 h-full w-full rounded-none" : "rounded-lg max-tab:inset-0! max-tab:h-full! max-tab:max-h-none! max-tab:w-full! max-tab:max-w-none! max-tab:rounded-none", win.minimized && "pointer-events-none hidden"),
+		className: cn("desk-window absolute z-20 flex flex-col overflow-hidden bg-mica text-ink shadow-[var(--shadow-window)]", win.maximized ? "inset-0 h-full w-full rounded-none" : "rounded-lg max-tab:inset-0 max-tab:h-full max-tab:w-full max-tab:rounded-none", win.minimized && "pointer-events-none hidden"),
 		style: win.maximized ? { zIndex: win.z } : {
 			left: win.x,
 			top: win.y,
 			width: win.w,
 			height: win.h,
-			maxWidth: `max(360px, calc(100% - ${win.x}px - 8px))`,
-			maxHeight: `max(240px, calc(100% - ${win.y}px - 8px))`,
 			zIndex: win.z
 		},
 		onPointerDown: () => focusApp(win.id),
@@ -2549,7 +1782,7 @@ function WindowFrame({ win }) {
 				},
 				onPointerMove: (e) => {
 					if (!drag.current) return;
-					const bounds = e.currentTarget.closest("[data-workarea]")?.getBoundingClientRect();
+					const bounds = e.currentTarget.closest("[data-desktop]")?.getBoundingClientRect();
 					const maxX = (bounds?.width ?? 1200) - 80;
 					const maxY = (bounds?.height ?? 800) - 48;
 					moveApp(win.id, clamp(e.clientX - drag.current.dx, -win.w + 80, maxX), clamp(e.clientY - drag.current.dy, 0, maxY));
@@ -2626,7 +1859,7 @@ function CaptionBtn({ children, onClick, danger, label }) {
 			e.stopPropagation();
 			onClick();
 		},
-		className: cn("flex h-full w-11 items-center justify-center text-muted transition-colors duration-150", danger ? "hover:bg-bad hover:text-bad-fg" : "hover:bg-ink/10 hover:text-ink"),
+		className: cn("flex h-full w-11 items-center justify-center text-muted transition-colors duration-150", danger ? "hover:bg-bad hover:text-ink" : "hover:bg-ink/10 hover:text-ink"),
 		children
 	});
 }
@@ -2660,23 +1893,6 @@ async function sampleHost() {
 		gpuName: cachedGpu ?? null
 	};
 }
-var subscribeHydration = (onChange) => useDesk.persist.onFinishHydration(onChange);
-var getHydrated = () => useDesk.persist.hasHydrated();
-var getServerHydrated = () => false;
-/** Keeps <html data-theme> in step with the setting and, on System, the OS. */
-function useThemeSync() {
-	const pref = useDesk((s) => s.settings.theme);
-	const hydrated = (0, import_react.useSyncExternalStore)(subscribeHydration, getHydrated, getServerHydrated);
-	(0, import_react.useEffect)(() => {
-		if (!hydrated) return;
-		const media = window.matchMedia("(prefers-color-scheme: dark)");
-		const sync = () => applyTheme(resolveTheme(pref, media.matches));
-		sync();
-		if (pref !== "system") return;
-		media.addEventListener("change", sync);
-		return () => media.removeEventListener("change", sync);
-	}, [pref, hydrated]);
-}
 function Desktop() {
 	const windows = useDesk((s) => s.windows);
 	const startOpen = useDesk((s) => s.startOpen);
@@ -2688,7 +1904,6 @@ function Desktop() {
 	const setHost = useDesk((s) => s.setHost);
 	const [now, setNow] = (0, import_react.useState)(() => /* @__PURE__ */ new Date());
 	const hasOpen = windows.some((w) => !w.minimized);
-	useThemeSync();
 	(0, import_react.useEffect)(() => {
 		useDesk.persist.rehydrate();
 		const tick = window.setInterval(() => setNow(/* @__PURE__ */ new Date()), 1e3);
@@ -2721,7 +1936,7 @@ function Desktop() {
 				className: "absolute inset-0 size-full object-cover",
 				crossOrigin: "anonymous"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute inset-0 bg-scrim/30" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "absolute inset-0 bg-dusk/30" }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				"data-desktop": true,
 				className: "absolute inset-0 bottom-16",
@@ -2731,33 +1946,25 @@ function Desktop() {
 						setFlyout("none");
 					}
 				},
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
-						className: cn("desk-icons absolute top-3 left-2 z-10 flex flex-col gap-1 p-1", "max-tab:inset-x-2 max-tab:grid max-tab:grid-cols-3 max-tab:gap-2", hasOpen && "max-tab:hidden"),
-						"aria-label": "Desktop",
-						children: APPS.filter((a) => a.desktop).map((app) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => openApp(app.id),
-							className: "flex w-20 flex-col items-center gap-1 rounded-sm px-1 py-2 text-on-photo hover:bg-on-photo/10 max-tab:w-auto",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "flex size-11 items-center justify-center rounded-sm bg-mica/80 text-ink shadow-[var(--shadow-icon)] backdrop-blur-md",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(app.icon, {
-									className: "size-5",
-									strokeWidth: 1.6
-								})
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "line-clamp-2 text-center text-xs font-medium leading-tight drop-shadow-[0_1px_2px_rgb(0_0_0/0.8)]",
-								children: app.title
-							})]
-						}, app.id))
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UsageWidget, {}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						"data-workarea": true,
-						className: "pointer-events-none absolute inset-0 overflow-hidden lg:right-[19.5rem]",
-						children: windows.map((win) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WindowFrame, { win }, win.id))
-					})
-				]
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
+					className: cn("desk-icons absolute top-3 left-2 z-10 flex flex-col gap-1 p-1", "max-tab:inset-x-2 max-tab:grid max-tab:grid-cols-3 max-tab:gap-2", hasOpen && "max-tab:hidden"),
+					"aria-label": "Desktop",
+					children: APPS.filter((a) => a.desktop).map((app) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => openApp(app.id),
+						className: "flex w-20 flex-col items-center gap-1 rounded-sm px-1 py-2 text-ink hover:bg-ink/10 max-tab:w-auto",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "flex size-11 items-center justify-center rounded-sm bg-mica/80 shadow-[0_0_0_1px_rgb(255_255_255/0.08)] backdrop-blur-md",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(app.icon, {
+								className: "size-5",
+								strokeWidth: 1.6
+							})
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "line-clamp-2 text-center text-xs font-medium leading-tight drop-shadow-[0_1px_2px_rgb(0_0_0/0.8)]",
+							children: app.title
+						})]
+					}, app.id))
+				}), windows.map((win) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WindowFrame, { win }, win.id))]
 			}),
 			startOpen ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 				type: "button",
@@ -2768,7 +1975,7 @@ function Desktop() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Taskbar, { now }),
 			asleep ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 				type: "button",
-				className: "absolute inset-0 z-50 flex flex-col items-center justify-end bg-scrim/55 pb-24 text-center text-on-photo backdrop-blur-[2px]",
+				className: "absolute inset-0 z-50 flex flex-col items-center justify-end bg-dusk/55 pb-24 text-center backdrop-blur-[2px]",
 				onClick: () => setAsleep(false),
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "font-mono text-6xl tabular tracking-tight drop-shadow-[0_2px_12px_rgb(0_0_0/0.6)]",
@@ -2777,42 +1984,10 @@ function Desktop() {
 						minute: "2-digit"
 					})
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "mt-2 text-sm text-on-photo/80",
+					className: "mt-2 text-sm text-ink/80",
 					children: "Click to wake Helix"
 				})]
 			}) : null
-		]
-	});
-}
-/** Pinned to the desktop: token share across all three provider families. */
-function UsageWidget() {
-	const rows = usageByFamily(useDesk((s) => s.usage));
-	const calls = rows.reduce((a, r) => a + r.calls, 0);
-	const spend = rows.reduce((a, r) => a + r.costUsd, 0);
-	const unpriced = rows.reduce((a, r) => a + r.unpricedCalls, 0);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		"aria-label": "Provider usage",
-		className: "absolute top-3 right-3 z-10 hidden w-72 rounded-md bg-mica/85 p-3 text-ink shadow-[var(--shadow-window)] backdrop-blur-md lg:block",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "mb-2 flex items-baseline justify-between gap-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-					className: "text-sm font-medium",
-					children: "Provider usage"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "text-xs text-faint",
-					children: "tokens, this device"
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(UsageDonut, { compact: true }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-				className: "mt-2 font-mono text-xs tabular text-muted",
-				children: [
-					calls,
-					" calls · ",
-					calls === unpriced ? "spend —" : `${fmtUsd(spend)}${unpriced ? "+" : ""}`
-				]
-			})
 		]
 	});
 }
