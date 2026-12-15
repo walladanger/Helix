@@ -19,6 +19,12 @@ Helix is a Windows-style desktop for measuring any large language model: speed, 
 
 Load `packages/helix-css/tokens.css` (custom properties named as in the codebase's Tailwind theme — `--color-ink`, `--radius-sm`, `--shadow-window`) and `packages/helix-css/helix.css` (framework-free `hx-` classes reproducing each component). Dark is the default; put `data-theme="light"` on `<html>` for Light, or let the `ThemeSwitch` choose. The Helix repo ships the same layers as packages: `packages/helix-css` (tokens and classes) and `packages/helix-react` (React components on those classes). Fonts come from Google Fonts: `https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap` (helix.css imports it).
 
+## Example
+
+![Helix desktop, dark theme](screenshots/helix-app-dark.png)
+
+![Helix desktop, light theme](screenshots/helix-app-light.png)
+
 ## Content fundamentals
 
 **Voice.** Terse, technical, honest about uncertainty. Helix is a measuring tool: it says what it measured, how, and what it couldn't see. No hype, no exclamation marks, no emoji, no "AI-powered".
