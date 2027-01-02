@@ -111,7 +111,7 @@ The `done` event payload plus `id` (UUID) and `at` (timestamp). The store keeps 
 - **Dev:** `npm run dev` serves Vite on `0.0.0.0:8080` via `scripts/with-app-env.mjs`, which injects `.grok/app-env.json`.
 - **Build:** `npm run build` runs Vite build then `npm run db:migrate` (auth migrations, optional at runtime).
 - **Deploy target:** Vercel (`.vercel/` config present). The platform injects environment; never commit `.env`.
-- **CI:** GitHub Actions workflows in `.github/workflows/` — `main.yml`, `webpack.yml`, `npm-publish-github-packages.yml`.
+- **CI:** GitHub Actions workflows in `.github/workflows/` — `webpack.yml` (desktop build) and `desktop-installer.yml` (Windows installer packaging).
 - **Secrets:** provider API keys (`XAI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `CUSTOM_OPENAI_API_KEY`) are read only inside `src/lib/llm/registry.ts` on the server; the UI only learns whether each provider is configured.
 
 # Extension Patterns
@@ -150,7 +150,7 @@ The `done` event payload plus `id` (UUID) and `at` (timestamp). The store keeps 
 
 ```text
 Helix/
-├── .github/workflows/        # CI: main.yml, webpack.yml, npm publish
+├── .github/workflows/        # CI: webpack.yml, desktop-installer.yml
 ├── .grok/                    # App Builder platform config and skills
 ├── docs/                     # This documentation + diagrams
 ├── migrations/               # Auth migrations (platform gate)
