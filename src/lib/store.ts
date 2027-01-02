@@ -4,6 +4,7 @@ import type { AppId, BenchMetrics, HostSnapshot, QualityScores, Settings, WinSta
 import { DEFAULT_MODEL } from "./models";
 
 const DEFAULTS: Record<AppId, Omit<WinState, "z" | "minimized" | "maximized">> = {
+  dashboard: { id: "dashboard", x: 108, y: 24, w: 960, h: 640 },
   telemetry: { id: "telemetry", x: 124, y: 28, w: 900, h: 600 },
   bench: { id: "bench", x: 150, y: 48, w: 700, h: 540 },
   eval: { id: "eval", x: 168, y: 40, w: 740, h: 560 },
@@ -14,6 +15,7 @@ const DEFAULTS: Record<AppId, Omit<WinState, "z" | "minimized" | "maximized">> =
 };
 
 export const APP_TITLE: Record<AppId, string> = {
+  dashboard: "Dashboard",
   telemetry: "Telemetry",
   bench: "Bench Lab",
   eval: "Eval Suite",
@@ -66,8 +68,8 @@ function bump(win: WinState, z: number): WinState {
 export const useDesk = create<DesktopState>()(
   persist(
     (set, get) => ({
-      windows: [{ ...DEFAULTS.telemetry, z: 20, minimized: false, maximized: false }],
-      focused: "telemetry",
+      windows: [{ ...DEFAULTS.dashboard, z: 20, minimized: false, maximized: false }],
+      focused: "dashboard",
       startOpen: false,
       flyout: "none",
       asleep: false,

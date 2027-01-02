@@ -197,6 +197,46 @@ var Gauge = createLucideIcon("gauge", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var LayoutDashboard = createLucideIcon("layout-dashboard", [
+	["rect", {
+		width: "7",
+		height: "9",
+		x: "3",
+		y: "3",
+		rx: "1",
+		key: "10lvy0"
+	}],
+	["rect", {
+		width: "7",
+		height: "5",
+		x: "14",
+		y: "3",
+		rx: "1",
+		key: "16une8"
+	}],
+	["rect", {
+		width: "7",
+		height: "9",
+		x: "14",
+		y: "12",
+		rx: "1",
+		key: "1hutg5"
+	}],
+	["rect", {
+		width: "7",
+		height: "5",
+		x: "3",
+		y: "16",
+		rx: "1",
+		key: "ldoo1y"
+	}]
+]);
+/**
+* @license lucide-react v0.510.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Leaf = createLucideIcon("leaf", [["path", {
 	d: "M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z",
 	key: "nnexq3"
@@ -204,6 +244,50 @@ var Leaf = createLucideIcon("leaf", [["path", {
 	d: "M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12",
 	key: "mt58a7"
 }]]);
+/**
+* @license lucide-react v0.510.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var MemoryStick = createLucideIcon("memory-stick", [
+	["path", {
+		d: "M6 19v-3",
+		key: "1nvgqn"
+	}],
+	["path", {
+		d: "M10 19v-3",
+		key: "iu8nkm"
+	}],
+	["path", {
+		d: "M14 19v-3",
+		key: "kcehxu"
+	}],
+	["path", {
+		d: "M18 19v-3",
+		key: "1vh91z"
+	}],
+	["path", {
+		d: "M8 11V9",
+		key: "63erz4"
+	}],
+	["path", {
+		d: "M16 11V9",
+		key: "fru6f3"
+	}],
+	["path", {
+		d: "M12 11V9",
+		key: "ha00sb"
+	}],
+	["path", {
+		d: "M2 15h20",
+		key: "16ne18"
+	}],
+	["path", {
+		d: "M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1.1a2 2 0 0 0 0 3.837V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5.1a2 2 0 0 0 0-3.837Z",
+		key: "lhddv3"
+	}]
+]);
 /**
 * @license lucide-react v0.510.0 - ISC
 *
@@ -352,4 +436,4 @@ var X = createLucideIcon("x", [["path", {
 	key: "d8bk6v"
 }]]);
 //#endregion
-export { Settings2 as a, Minus as c, FlaskConical as d, Cpu as f, Square as i, Leaf as l, TriangleAlert as n, Search as o, Activity as p, Trash2 as r, Power as s, X as t, Gauge as u };
+export { Settings2 as a, Minus as c, LayoutDashboard as d, Gauge as f, Activity as h, Square as i, MemoryStick as l, Cpu as m, TriangleAlert as n, Search as o, FlaskConical as p, Trash2 as r, Power as s, X as t, Leaf as u };

@@ -2,11 +2,11 @@ import { i as __toESM } from "../_runtime.mjs";
 import { R as require_react, v as require_jsx_runtime } from "../_libs/@tanstack/react-router+[...].mjs";
 import { n as TSS_SERVER_FUNCTION, r as getServerFnById, t as createServerFn } from "./ssr.mjs";
 import { a as gpuMeta, i as SERVING_ARCH, n as GPU_PROFILES, r as MODELS, s as modelMeta, t as DEFAULT_MODEL } from "./models-1pMUrgZU.mjs";
-import { a as Settings2, c as Minus, d as FlaskConical, f as Cpu, i as Square, l as Leaf, o as Search, p as Activity, r as Trash2, s as Power, t as X, u as Gauge } from "../_libs/lucide-react.mjs";
-import { a as fmtMs, c as fmtTps, i as fmtBytes, l as fmtUsd, n as clamp, o as fmtNum, r as cn, s as fmtPct } from "./router-DexoqVMW.mjs";
+import { a as Settings2, c as Minus, d as LayoutDashboard, f as Gauge, h as Activity, i as Square, l as MemoryStick, m as Cpu, o as Search, p as FlaskConical, r as Trash2, s as Power, t as X, u as Leaf } from "../_libs/lucide-react.mjs";
+import { a as fmtMs, c as fmtTps, i as fmtBytes, l as fmtUsd, n as clamp, o as fmtNum, r as cn, s as fmtPct } from "./router-BwJVio4T.mjs";
 import { n as create, t as persist } from "../_libs/zustand.mjs";
 import { a as Area, c as ReferenceLine, i as XAxis, l as ResponsiveContainer, n as LineChart, o as Line, r as YAxis, s as CartesianGrid, t as AreaChart, u as Tooltip } from "../_libs/recharts+[...].mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/routes-l-6b6DR3.js
+//#region node_modules/.nitro/vite/services/ssr/assets/routes-dcXgTMhC.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 function Button({ variant = "primary", className, type = "button", ...props }) {
@@ -61,6 +61,13 @@ async function runBench(opts) {
 	return metrics;
 }
 var DEFAULTS = {
+	dashboard: {
+		id: "dashboard",
+		x: 108,
+		y: 24,
+		w: 960,
+		h: 640
+	},
 	telemetry: {
 		id: "telemetry",
 		x: 124,
@@ -120,12 +127,12 @@ function bump(win, z) {
 }
 var useDesk = create()(persist((set, get) => ({
 	windows: [{
-		...DEFAULTS.telemetry,
+		...DEFAULTS.dashboard,
 		z: 20,
 		minimized: false,
 		maximized: false
 	}],
-	focused: "telemetry",
+	focused: "dashboard",
 	startOpen: false,
 	flyout: "none",
 	asleep: false,
@@ -486,6 +493,299 @@ async function run(prompt, maxTokens) {
 			error: err instanceof Error ? err.message : "Bench failed"
 		});
 	}
+}
+function HelixMark({ className }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+		viewBox: "0 0 24 24",
+		className,
+		fill: "none",
+		"aria-hidden": "true",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+				x: "2.5",
+				y: "2.5",
+				width: "19",
+				height: "19",
+				rx: "4",
+				stroke: "currentColor",
+				strokeWidth: "1.5",
+				opacity: "0.9"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				d: "M6 15.5c2.2-4.8 4.4-4.8 6.6 0s4.4 4.8 6.4 0",
+				stroke: "currentColor",
+				strokeWidth: "1.6",
+				strokeLinecap: "round"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				d: "M6 10.5c2.2-4.2 4.4-4.2 6.6 0s4.4 4.2 6.4 0",
+				stroke: "currentColor",
+				strokeWidth: "1.6",
+				strokeLinecap: "round",
+				opacity: "0.45"
+			})
+		]
+	});
+}
+var TIP$2 = {
+	background: "var(--color-mica)",
+	border: "1px solid rgb(255 255 255 / 0.1)",
+	borderRadius: 8,
+	fontSize: 12
+};
+var LAUNCHERS = [
+	{
+		id: "telemetry",
+		label: "Telemetry",
+		icon: Activity
+	},
+	{
+		id: "bench",
+		label: "Bench Lab",
+		icon: Gauge
+	},
+	{
+		id: "eval",
+		label: "Eval Suite",
+		icon: FlaskConical
+	},
+	{
+		id: "hardware",
+		label: "Hardware",
+		icon: Cpu
+	},
+	{
+		id: "cost",
+		label: "Cost Ledger",
+		icon: Leaf
+	},
+	{
+		id: "settings",
+		label: "Settings",
+		icon: Settings2
+	}
+];
+function DashboardApp() {
+	const history = useDesk((s) => s.history);
+	const quality = useDesk((s) => s.quality);
+	const settings = useDesk((s) => s.settings);
+	const host = useDesk((s) => s.host);
+	const liveRunning = useDesk((s) => s.liveRunning);
+	const openApp = useDesk((s) => s.openApp);
+	const last = history[0];
+	const runs = history.length;
+	const avgTps = runs ? history.reduce((a, r) => a + r.outputTps, 0) / runs : null;
+	const avgTtft = runs ? history.reduce((a, r) => a + r.ttftMs, 0) / runs : null;
+	const totalCost = history.reduce((a, r) => a + r.costUsd, 0);
+	const totalOut = history.reduce((a, r) => a + r.completionTokens, 0);
+	const chart = [...history].reverse().map((r, i) => ({
+		i: i + 1,
+		tps: r.outputTps,
+		ttft: r.ttftMs,
+		cost: r.costUsd
+	}));
+	const now = /* @__PURE__ */ new Date();
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "relative space-y-5 overflow-hidden p-4",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "aurora-orb -top-24 -right-16 h-64 w-64 bg-helix" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "aurora-orb top-1/2 -left-24 h-72 w-72 bg-helix-2" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+				className: "aurora-card aurora-glow relative flex flex-wrap items-center justify-between gap-4 rounded-lg px-4 py-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "aurora-text",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HelixMark, { className: "h-11 w-11" })
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						className: "aurora-text text-2xl font-bold tracking-tight",
+						children: "Helix"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						className: "mt-0.5 text-sm text-muted",
+						children: ["LLM observability · ", settings.model]
+					})] })]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "text-right",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "font-mono text-xl tabular leading-tight tracking-tight",
+						children: now.toLocaleDateString(void 0, {
+							month: "short",
+							day: "numeric"
+						})
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "text-xs text-faint",
+						children: liveRunning ? "Probe running…" : runs ? `${runs} probe${runs === 1 ? "" : "s"} recorded` : "No probes yet"
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "aurora-divider" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid grid-cols-2 gap-2 md:grid-cols-4",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, {
+						label: "Avg speed",
+						value: fmtTps(avgTps),
+						hint: last ? `Last ${fmtTps(last.outputTps)}` : "Across all runs",
+						tone: avgTps != null && avgTps > 40 ? "ok" : "ink"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, {
+						label: "Avg TTFT",
+						value: fmtMs(avgTtft),
+						hint: last ? `Last ${fmtMs(last.ttftMs)}` : "Request → first token",
+						tone: avgTtft != null && avgTtft < 800 ? "ok" : "ink"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, {
+						label: "Tokens out",
+						value: fmtNum(totalOut, 0),
+						hint: `${runs} run${runs === 1 ? "" : "s"}`
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, {
+						label: "Total cost",
+						value: fmtUsd(runs ? totalCost : null),
+						hint: last ? `Last ${fmtUsd(last.costUsd)}` : "Per-run pricing",
+						tone: totalCost > 1 ? "warn" : "ink"
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Section, {
+				title: "Throughput across runs",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "h-36 rounded-md bg-ink/5 p-2",
+					children: chart.length < 2 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "flex h-full items-center justify-center px-4 text-center text-sm text-faint",
+						children: "Run a probe from Telemetry or Bench Lab to plot speed over time."
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ResponsiveContainer, {
+						width: "100%",
+						height: "100%",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(AreaChart, {
+							data: chart,
+							margin: {
+								top: 8,
+								right: 8,
+								left: 0,
+								bottom: 0
+							},
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("defs", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+									id: "dashTps",
+									x1: "0",
+									y1: "0",
+									x2: "0",
+									y2: "1",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "0%",
+										stopColor: "var(--color-helix)",
+										stopOpacity: .35
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+										offset: "100%",
+										stopColor: "var(--color-helix-2)",
+										stopOpacity: .02
+									})]
+								}) }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(XAxis, {
+									dataKey: "i",
+									hide: true
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(YAxis, { hide: true }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tooltip, {
+									contentStyle: TIP$2,
+									labelFormatter: (v) => `Run ${String(v)}`
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Area, {
+									type: "monotone",
+									dataKey: "tps",
+									stroke: "var(--color-helix)",
+									fill: "url(#dashTps)",
+									name: "t/s"
+								})
+							]
+						})
+					})
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "grid gap-3 md:grid-cols-2",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Section, {
+					title: "Quality snapshot",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "grid grid-cols-2 gap-2",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, {
+								label: "MMLU",
+								value: quality?.mmlu != null ? fmtPct(quality.mmlu * 100) : "—",
+								hint: "General knowledge"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, {
+								label: "GSM8K",
+								value: quality?.gsm8k != null ? fmtPct(quality.gsm8k * 100) : "—",
+								hint: "Grade-school math"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, {
+								label: "HumanEval",
+								value: quality?.humanEval != null ? fmtPct(quality.humanEval * 100) : "—",
+								hint: "Coding tests"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, {
+								label: "RAG faith",
+								value: quality?.rag ? fmtPct(quality.rag.faithfulness * 100) : "—",
+								hint: "Grounded answers"
+							})
+						]
+					})
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Section, {
+					title: "This machine",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "grid grid-cols-2 gap-2",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, {
+								label: "GPU",
+								value: host?.gpuName ?? "Detecting…",
+								hint: "WebGPU adapter"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, {
+								label: "Cores",
+								value: host?.cores != null ? String(host.cores) : "—",
+								hint: "Logical processors"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, {
+								label: "JS heap",
+								value: host?.heapUsed != null ? fmtBytes(host.heapUsed) : "—",
+								hint: "Renderer memory"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tile, {
+								label: "Device mem",
+								value: host?.deviceMemoryGb != null ? `${host.deviceMemoryGb} GB` : "—",
+								hint: "navigator.memory"
+							})
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-1.5 text-xs text-faint",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MemoryStick, { className: "h-3.5 w-3.5" }), "Sampled every 2 s from browser APIs — estimates only."]
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Section, {
+				title: "Jump into an app",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "grid grid-cols-3 gap-2 sm:grid-cols-6",
+					children: LAUNCHERS.map(({ id, label, icon: Icon }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => openApp(id),
+						className: "aurora-card group flex flex-col items-center gap-2 rounded-md px-2 py-3 text-xs text-muted transition-colors hover:text-ink",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "h-5 w-5 text-helix transition-transform group-hover:scale-110" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "font-medium",
+							children: label
+						})]
+					}, id))
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Note, { children: [
+				"Helix measures speed, hardware demand, quality, and cost for ",
+				settings.model,
+				" — all figures are live estimates from probes and browser telemetry."
+			] })
+		]
+	});
 }
 function kvBytesPerToken(arch = SERVING_ARCH) {
 	return 2 * arch.nLayers * arch.nKvHeads * arch.headDim * arch.bytes;
@@ -1405,6 +1705,15 @@ async function probe() {
 }
 var APPS = [
 	{
+		id: "dashboard",
+		title: "Dashboard",
+		hint: "Mission control overview",
+		icon: LayoutDashboard,
+		View: DashboardApp,
+		pin: true,
+		desktop: true
+	},
+	{
 		id: "telemetry",
 		title: "Telemetry",
 		hint: "Speed, quality, cost",
@@ -1549,39 +1858,6 @@ function StartMenu() {
 				})
 			]
 		})
-	});
-}
-function HelixMark({ className }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-		viewBox: "0 0 24 24",
-		className,
-		fill: "none",
-		"aria-hidden": "true",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-				x: "2.5",
-				y: "2.5",
-				width: "19",
-				height: "19",
-				rx: "4",
-				stroke: "currentColor",
-				strokeWidth: "1.5",
-				opacity: "0.9"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M6 15.5c2.2-4.8 4.4-4.8 6.6 0s4.4 4.8 6.4 0",
-				stroke: "currentColor",
-				strokeWidth: "1.6",
-				strokeLinecap: "round"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-				d: "M6 10.5c2.2-4.2 4.4-4.2 6.6 0s4.4 4.2 6.4 0",
-				stroke: "currentColor",
-				strokeWidth: "1.6",
-				strokeLinecap: "round",
-				opacity: "0.45"
-			})
-		]
 	});
 }
 function Taskbar({ now }) {

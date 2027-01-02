@@ -1,6 +1,7 @@
 import type { GpuId, ModelId } from "./models";
 
 export type AppId =
+  | "dashboard"
   | "telemetry"
   | "bench"
   | "eval"

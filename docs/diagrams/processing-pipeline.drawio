@@ -1,0 +1,40 @@
+<mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1300" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="title" value="Helix — Probe Pipeline (C4 Container)" style="text;html=1;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1">
+      <mxGeometry x="40" y="20" width="700" height="30" as="geometry" />
+    </mxCell>
+    <mxCell id="ui" value="&lt;b&gt;1 · User action&lt;/b&gt;&lt;br&gt;Quick probe (Telemetry) or custom prompt (Bench Lab)&lt;br&gt;&lt;i&gt;src/components/apps/&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;arcSize=12;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="380" y="80" width="420" height="80" as="geometry" />
+    </mxCell>
+    <mxCell id="client" value="&lt;b&gt;2 · runBench()&lt;/b&gt;&lt;br&gt;POST /api/bench · reads SSE stream&lt;br&gt;&lt;i&gt;src/lib/llm/client-bench.ts&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;arcSize=12;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="380" y="220" width="420" height="80" as="geometry" />
+    </mxCell>
+    <mxCell id="server" value="&lt;b&gt;3 · /api/bench server route&lt;/b&gt;&lt;br&gt;Validates prompt (1-4000 chars) · maxTokens max 256&lt;br&gt;&lt;i&gt;src/routes/api/bench.ts&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;arcSize=12;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="380" y="360" width="420" height="80" as="geometry" />
+    </mxCell>
+    <mxCell id="xai" value="&lt;b&gt;4 · xaiChat()&lt;/b&gt;&lt;br&gt;api.x.ai/v1/chat/completions · stream: true&lt;br&gt;iterates SSE chunks via iterateSse()&lt;br&gt;&lt;i&gt;src/lib/llm/xai.ts&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;arcSize=12;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="380" y="500" width="420" height="100" as="geometry" />
+    </mxCell>
+    <mxCell id="measure" value="&lt;b&gt;5 · Measure &amp; relay&lt;/b&gt;&lt;br&gt;TTFT · inter-token gaps (TPOT) · tokens/s&lt;br&gt;parseUsage() → cost, cache hit, entropy&lt;br&gt;re-emits token / done events as SSE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;arcSize=12;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="380" y="660" width="420" height="100" as="geometry" />
+    </mxCell>
+    <mxCell id="store" value="&lt;b&gt;6 · Zustand store&lt;/b&gt;&lt;br&gt;pushRun(metrics) · history (40 runs)&lt;br&gt;&lt;i&gt;src/lib/store.ts&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;arcSize=12;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="380" y="820" width="420" height="80" as="geometry" />
+    </mxCell>
+    <mxCell id="views" value="&lt;b&gt;7 · Surface results&lt;/b&gt;&lt;br&gt;Telemetry charts · Cost Ledger · tray t/s readout&lt;br&gt;persisted to localStorage (helix-desk-v1)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;arcSize=12;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="380" y="960" width="420" height="80" as="geometry" />
+    </mxCell>
+    <mxCell id="err" value="XAI_API_KEY missing → 503&#10;&quot;AI is not available&quot;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="940" y="510" width="260" height="80" as="geometry" />
+    </mxCell>
+    <mxCell id="f1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#6c8ebf;strokeWidth=2;" edge="1" parent="1" source="ui" target="client"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="f2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#82b366;strokeWidth=2;" edge="1" parent="1" source="client" target="server"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="f3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#82b366;strokeWidth=2;" edge="1" parent="1" source="server" target="xai"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="f4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#82b366;strokeWidth=2;" edge="1" parent="1" source="xai" target="measure"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="f5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;strokeWidth=2;" edge="1" parent="1" source="measure" target="store"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="f6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;strokeWidth=2;" edge="1" parent="1" source="store" target="views"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="f7" value="error" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;strokeWidth=2;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="xai" target="err"><mxGeometry relative="1" as="geometry" /></mxCell>
+  </root>
+</mxGraphModel>

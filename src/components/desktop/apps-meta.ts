@@ -4,12 +4,14 @@ import {
   Cpu,
   FlaskConical,
   Gauge,
+  LayoutDashboard,
   Leaf,
   Settings2,
   Trash2,
 } from "lucide-react";
 import type { AppId } from "@/lib/types";
 import { BenchApp } from "@/components/apps/Bench";
+import { DashboardApp } from "@/components/apps/Dashboard";
 import { CostApp } from "@/components/apps/Cost";
 import { EvalApp } from "@/components/apps/EvalSuite";
 import { HardwareApp } from "@/components/apps/Hardware";
@@ -26,6 +28,7 @@ export const APPS: {
   pin?: boolean;
   desktop?: boolean;
 }[] = [
+  { id: "dashboard", title: "Dashboard", hint: "Mission control overview", icon: LayoutDashboard, View: DashboardApp, pin: true, desktop: true },
   { id: "telemetry", title: "Telemetry", hint: "Speed, quality, cost", icon: Activity, View: TelemetryApp, pin: true, desktop: true },
   { id: "bench", title: "Bench Lab", hint: "Stream a live probe", icon: Gauge, View: BenchApp, pin: true, desktop: true },
   { id: "eval", title: "Eval Suite", hint: "MMLU, math, code, RAG", icon: FlaskConical, View: EvalApp, pin: true, desktop: true },

@@ -1,0 +1,89 @@
+<mxGraphModel dx="1500" dy="950" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1700" pageHeight="1100" math="0" shadow="0">
+  <root>
+    <mxCell id="0" />
+    <mxCell id="1" parent="0" />
+    <mxCell id="title" value="Helix — Component Relationships (C4 Component)" style="text;html=1;fontSize=20;fontStyle=1;align=left;" vertex="1" parent="1">
+      <mxGeometry x="40" y="20" width="700" height="30" as="geometry" />
+    </mxCell>
+    <mxCell id="shell" value="Desktop shell" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#6c8ebf;strokeWidth=2;verticalAlign=top;fontStyle=1;arcSize=8;dashed=1;" vertex="1" parent="1">
+      <mxGeometry x="60" y="80" width="500" height="300" as="geometry" />
+    </mxCell>
+    <mxCell id="desktop" value="Desktop.tsx&#10;wallpaper · icons · wake" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="90" y="120" width="200" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="window" value="Window.tsx&#10;drag · resize · z-order" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="330" y="120" width="200" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="taskbar" value="Taskbar.tsx + StartMenu.tsx&#10;pins · clock · tray flyout" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="90" y="230" width="200" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="meta" value="apps-meta.ts&#10;APPS registry (id, icon, View)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="330" y="230" width="200" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="apps" value="Apps (src/components/apps/)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#82b366;strokeWidth=2;verticalAlign=top;fontStyle=1;arcSize=8;dashed=1;" vertex="1" parent="1">
+      <mxGeometry x="640" y="80" width="560" height="300" as="geometry" />
+    </mxCell>
+    <mxCell id="telemetry" value="Telemetry&#10;TTFT · TPOT · t/s" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="670" y="120" width="160" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="bench" value="Bench Lab&#10;streaming probe" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="850" y="120" width="160" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="evalapp" value="Eval Suite&#10;MMLU · GSM8K · code · RAG" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="1030" y="120" width="150" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="hardware" value="Hardware&#10;KV · VRAM · SM" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="670" y="230" width="160" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="cost" value="Cost Ledger&#10;energy · $ · carbon" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="850" y="230" width="160" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="settings" value="Settings&#10;model · GPU · kWh" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="1030" y="230" width="150" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="state" value="State &amp; domain (src/lib/)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#d6b656;strokeWidth=2;verticalAlign=top;fontStyle=1;arcSize=8;dashed=1;" vertex="1" parent="1">
+      <mxGeometry x="60" y="460" width="700" height="280" as="geometry" />
+    </mxCell>
+    <mxCell id="store" value="store.ts (zustand)&#10;windows · settings · history" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="90" y="500" width="200" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="models" value="models.ts&#10;MODELS · GPU_PROFILES · SERVING_ARCH" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="330" y="500" width="220" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="hwlib" value="hardware.ts&#10;kvCacheBytes · peakVramBytes&#10;smEfficiency · energyKwh · carbonG" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="90" y="610" width="220" height="80" as="geometry" />
+    </mxCell>
+    <mxCell id="evals" value="evals.ts&#10;MMLU/GSM/code items · RAG docs&#10;retrieveDocs · scoring" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="350" y="610" width="220" height="80" as="geometry" />
+    </mxCell>
+    <mxCell id="hostm" value="host-metrics.ts&#10;sampleHost()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="610" y="500" width="130" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="types" value="types.ts&#10;AppId · BenchMetrics&#10;QualityScores · Settings" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="610" y="610" width="130" height="80" as="geometry" />
+    </mxCell>
+    <mxCell id="llm" value="LLM &amp; API (src/lib/llm/, src/routes/)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#b85450;strokeWidth=2;verticalAlign=top;fontStyle=1;arcSize=8;dashed=1;" vertex="1" parent="1">
+      <mxGeometry x="840" y="460" width="560" height="280" as="geometry" />
+    </mxCell>
+    <mxCell id="route" value="routes/api/bench.ts&#10;SSE bench endpoint" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="870" y="500" width="220" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="xbench" value="llm/client-bench.ts&#10;runBench()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="1150" y="500" width="220" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="xaifn" value="llm/xai.ts&#10;xaiChat · iterateSse · parseUsage" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="870" y="620" width="220" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="evalsrv" value="llm/eval.ts&#10;server-fn eval runner" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;shadow=1;" vertex="1" parent="1">
+      <mxGeometry x="1150" y="620" width="220" height="70" as="geometry" />
+    </mxCell>
+    <mxCell id="x1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#6c8ebf;strokeWidth=2;" edge="1" parent="1" source="window" target="meta"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="x2" value="renders View" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#82b366;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="meta" target="telemetry"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="x3" value="read/write state" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="taskbar" target="store"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="x4" value="runBench / evals" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="bench" target="xbench"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="x5" value="fetch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;strokeWidth=2;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="xbench" target="route"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="x6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;strokeWidth=2;" edge="1" parent="1" source="route" target="xaifn"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="x7" value="scoring" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#b85450;strokeWidth=2;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="evalsrv" target="evals"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="x8" value="estimates" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#d6b656;strokeWidth=2;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="telemetry" target="hwlib"><mxGeometry relative="1" as="geometry" /></mxCell>
+  </root>
+</mxGraphModel>

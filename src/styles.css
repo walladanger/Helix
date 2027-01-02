@@ -16,6 +16,17 @@
   --color-mica-2: #1c1f28;
   --color-dusk: #0e1218;
   --color-taskbar: rgb(14 18 24 / 0.78);
+
+  /* Helix Aurora — brand ramp for the Dashboard and hero surfaces */
+  --color-helix: #67e8f9;
+  --color-helix-2: #a78bfa;
+  --color-helix-3: #f472b6;
+  --color-aurora: linear-gradient(
+    100deg,
+    var(--color-helix),
+    var(--color-helix-2) 55%,
+    var(--color-helix-3)
+  );
   --color-hairline: rgb(243 244 246 / 0.1);
   --color-hairline-strong: rgb(243 244 246 / 0.18);
 
@@ -30,6 +41,9 @@
   --shadow-window:
     0 0 0 1px rgb(255 255 255 / 0.08),
     0 24px 64px -16px rgb(0 0 0 / 0.55);
+  --shadow-glow:
+    0 0 0 1px rgb(103 232 249 / 0.22),
+    0 12px 44px -12px rgb(103 232 249 / 0.22);
 }
 
 @layer base {
@@ -90,6 +104,50 @@
 .win-scroll::-webkit-scrollbar {
   width: 10px;
   height: 10px;
+}
+
+/* --- Helix Aurora surface utilities --- */
+
+.aurora-text {
+  background-image: var(--color-aurora);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.aurora-card {
+  background:
+    linear-gradient(
+      160deg,
+      rgb(103 232 249 / 0.09),
+      rgb(167 139 250 / 0.06) 48%,
+      rgb(244 114 182 / 0.05)
+    ),
+    var(--color-mica);
+  border: 1px solid rgb(103 232 249 / 0.18);
+}
+
+.aurora-glow {
+  box-shadow: var(--shadow-glow);
+}
+
+.aurora-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(103 232 249 / 0.4),
+    rgb(167 139 250 / 0.4),
+    transparent
+  );
+}
+
+.aurora-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.3;
+  pointer-events: none;
 }
 
 .win-scroll::-webkit-scrollbar-thumb {
