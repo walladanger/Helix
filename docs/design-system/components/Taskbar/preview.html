@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../../../packages/helix-css/tokens.css">
+<link rel="stylesheet" href="../../../../packages/helix-css/helix.css">
+<meta charset="utf-8">
+<title>Taskbar — Helix</title>
+<style>
+
+</style>
+</head>
+<body>
+<div class="hx-desktop" style="height:120px;display:flex;align-items:flex-end;justify-content:center;padding:0 8px 8px;background-image:url(../../../../public/wallpaper.jpg);box-sizing:border-box">
+  <div class="hx-taskbar">
+    <button class="hx-tb-btn" aria-label="Start"><svg viewBox="0 0 24 24" class="hx-icon--lg" style="width:20px;height:20px" fill="none" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4" stroke="currentColor" stroke-width="1.5" opacity="0.9"/><path d="M6 15.5c2.2-4.8 4.4-4.8 6.6 0s4.4 4.8 6.4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6 10.5c2.2-4.2 4.4-4.2 6.6 0s4.4 4.2 6.4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.45"/></svg></button>
+    <button class="hx-tb-btn hx-tb-btn--muted" aria-label="Search"><svg class="hx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg></button>
+    <div class="hx-tb-sep"></div>
+    <button class="hx-tb-btn" title="Telemetry" aria-label="Telemetry"><svg class="hx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></svg><span class=hx-tb-btn__dot></span></button><button class="hx-tb-btn is-focused" title="Bench Lab" aria-label="Bench Lab"><svg class="hx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 14 4-4" /> <path d="M3.34 19a10 10 0 1 1 17.32 0" /></svg><span class=hx-tb-btn__dot></span></button><button class="hx-tb-btn" title="Eval Suite" aria-label="Eval Suite"><svg class="hx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" /> <path d="M6.453 15h11.094" /> <path d="M8.5 2h7" /></svg></button><button class="hx-tb-btn" title="Hardware" aria-label="Hardware"><svg class="hx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20v2" /> <path d="M12 2v2" /> <path d="M17 20v2" /> <path d="M17 2v2" /> <path d="M2 12h2" /> <path d="M2 17h2" /> <path d="M2 7h2" /> <path d="M20 12h2" /> <path d="M20 17h2" /> <path d="M20 7h2" /> <path d="M7 20v2" /> <path d="M7 2v2" /> <rect x="4" y="4" width="16" height="16" rx="2" /> <rect x="8" y="8" width="8" height="8" rx="1" /></svg><span class=hx-tb-btn__dot></span></button><button class="hx-tb-btn" title="Cost Ledger" aria-label="Cost Ledger"><svg class="hx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" /> <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" /></svg></button>
+    <div class="hx-tb-tray">
+      <button class="hx-tb-readout hx-tb-readout--usage" aria-label="Provider usage and system status"><span class="hx-usage-ring" role="img" aria-label="Provider usage by tokens: OpenAI-compatible 58%, Anthropic 29%, Google Gemini 13%."><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle class="hx-usage__track" cx="11" cy="11" r="9" stroke-width="4"/><circle class="hx-usage__arc" cx="11" cy="11" r="9" stroke-width="4" stroke="var(--color-series-1)" stroke-dasharray="31.30 25.25" stroke-dashoffset="0.00"/><circle class="hx-usage__arc" cx="11" cy="11" r="9" stroke-width="4" stroke="var(--color-series-2)" stroke-dasharray="14.90 41.65" stroke-dashoffset="-32.80"/><circle class="hx-usage__arc" cx="11" cy="11" r="9" stroke-width="4" stroke="var(--color-series-3)" stroke-dasharray="5.85 50.70" stroke-dashoffset="-49.20"/></svg></span><span><div class="hx-tb-readout__top">53 t/s</div><div class="hx-tb-readout__sub">usage</div></span></button>
+      <button class="hx-tb-readout hx-tb-readout--clock"><div class="hx-tb-readout__top">2:00 PM</div><div class="hx-tb-readout__sub">Sep 22</div></button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

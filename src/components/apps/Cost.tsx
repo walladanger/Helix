@@ -6,7 +6,7 @@ import {
   Tooltip,
   XAxis,
 } from "recharts";
-import { gpuMeta, modelMeta } from "@/lib/models";
+import { gpuMeta, modelLabel, resolvePrice } from "@/lib/models";
 import { carbonG, energyKwh, smEfficiency } from "@/lib/hardware";
 import { useDesk } from "@/lib/store";
 import { fmtNum, fmtUsd } from "@/lib/utils";
@@ -17,8 +17,10 @@ export function CostApp() {
   const settings = useDesk((s) => s.settings);
   const last = history[0];
   const gpu = gpuMeta(settings.gpu);
-  const model = modelMeta(settings.model);
-  const spend = history.reduce((a, r) => a + r.costUsd, 0);
+  const label = modelLabel(settings);
+  const price = resolvePrice(settings, settings.prices);
+  const spend = history.reduce((a, r) => a + (r.costUsd ?? 0), 0);
+  const unpriced = history.filter((r) => r.costUsd == null).length;
   const tokens = history.reduce((a, r) => a + r.promptTokens + r.completionTokens, 0);
   const sm = last
     ? smEfficiency(last.outputTps, last.promptTokens + last.completionTokens, settings.gpu)
@@ -26,13 +28,13 @@ export function CostApp() {
   const kwh = last ? energyKwh(last.totalMs, settings.gpu, sm?.smPct ?? 40) : 0;
   const gCo2 = carbonG(kwh, settings.carbonGPerKwh);
   const tokLast = last ? last.completionTokens + last.promptTokens : 0;
-  const per1k = last && tokLast ? last.costUsd / (tokLast / 1000) : 0;
+  const per1k = last?.costUsd != null && tokLast ? last.costUsd / (tokLast / 1000) : null;
   const watts = gpu.tdpW * ((sm?.smPct ?? 40) / 100);
   const energyPer1kTok = last && tokLast ? (kwh / tokLast) * 1000 : 0;
 
   const chart = [...history].reverse().map((r, i) => ({
     i: i + 1,
-    usd: r.costUsd,
+    usd: r.costUsd ?? 0,
     cum: 0,
   }));
   let acc = 0;
@@ -46,18 +48,26 @@ export function CostApp() {
       <div>
         <h2 className="text-lg font-semibold tracking-tight">Cost Ledger</h2>
         <p className="mt-0.5 text-sm text-muted">
-          API invoice plus an energy model for a {gpu.name} at {model.label} list prices.
+          API invoice plus an energy model for a {gpu.name}, priced at {label} rates.
         </p>
       </div>
 
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         <Tile label="Last request" value={fmtUsd(last?.costUsd)} />
-        <Tile label="Session" value={fmtUsd(spend)} hint={`${history.length} runs`} />
+        <Tile
+          label="Session"
+          value={fmtUsd(spend)}
+          hint={unpriced ? `${history.length} runs · ${unpriced} unpriced` : `${history.length} runs`}
+        />
         <Tile label="$ / 1K tok" value={fmtUsd(per1k)} />
         <Tile
-          label="List / 1M"
-          value={`$${model.inputPerM} / $${model.outputPerM}`}
-          hint={`cache $${model.cachedPerM}`}
+          label="Rate / 1M"
+          value={price ? `$${price.inputPerM} / $${price.outputPerM}` : "—"}
+          hint={
+            price
+              ? `cache $${price.cachedPerM ?? price.inputPerM}`
+              : "pricing not set"
+          }
         />
       </div>
 
@@ -84,12 +94,12 @@ export function CostApp() {
           ) : (
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chart}>
-                <CartesianGrid stroke="rgb(243 244 246 / 0.06)" vertical={false} />
+                <CartesianGrid stroke="var(--color-chart-grid)" vertical={false} />
                 <XAxis dataKey="i" hide />
                 <Tooltip
                   contentStyle={{
                     background: "var(--color-mica)",
-                    border: "1px solid rgb(255 255 255 / 0.1)",
+                    border: "1px solid var(--color-hairline)",
                     borderRadius: 8,
                     fontSize: 12,
                   }}
@@ -110,7 +120,8 @@ export function CostApp() {
       </Section>
 
       <Note>
-        Financial cost uses the API invoice when present, otherwise {model.label} list rates. Energy
+        Financial cost uses the provider's billed amount when present, otherwise {label} rates
+        from Settings; runs without a price count as "—". Energy
         assumes one {gpu.name} at estimated SM util, electricity {fmtUsd(settings.kwhUsd)}/kWh.
         Self-hosting amortization is not included. Session total: {fmtNum(tokens, 0)} tokens.
       </Note>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../../../packages/helix-css/tokens.css">
+<link rel="stylesheet" href="../../../../packages/helix-css/helix.css">
+<meta charset="utf-8">
+<title>ModelPicker — Helix</title>
+<style>
+.demo-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.demo-end { display: flex; align-items: flex-end; gap: var(--space-2); }
+.demo-end > label { flex: 1; min-width: 0; }
+.demo-muted { margin: 0; font: 400 14px/20px var(--font-sans); color: var(--color-muted); }
+</style>
+</head>
+<body>
+<div class="hx-pane hx-stack">
+  <section class="hx-section">
+    <div class="hx-section__head"><h3 class="hx-section__title">Providers</h3></div>
+    <ul class="hx-rows" style="margin:0;padding:0;list-style:none"><li class="hx-provider-card"><span class="hx-provider__mono hx-provider__mono--lg">XA</span><div class="hx-provider-card__body"><div class="hx-provider-card__name">xAI</div><div class="hx-provider-card__env">XAI_API_KEY</div><div class="hx-provider-card__family">OpenAI-compatible</div></div><span class="hx-status hx-status--ready"><span class="hx-status__dot"></span>Ready</span></li><li class="hx-provider-card"><span class="hx-provider__mono hx-provider__mono--lg">AN</span><div class="hx-provider-card__body"><div class="hx-provider-card__name">Anthropic</div><div class="hx-provider-card__env">ANTHROPIC_API_KEY</div><div class="hx-provider-card__family">Anthropic</div></div><span class="hx-status hx-status--nokey"><span class="hx-status__dot"></span>No key</span></li><li class="hx-provider-card"><span class="hx-provider__mono hx-provider__mono--lg">GE</span><div class="hx-provider-card__body"><div class="hx-provider-card__name">Google Gemini</div><div class="hx-provider-card__env">GEMINI_API_KEY</div><div class="hx-provider-card__family">Gemini</div></div><span class="hx-status hx-status--error"><span class="hx-status__dot"></span>Error</span></li><li class="hx-provider-card"><span class="hx-provider__mono hx-provider__mono--lg">CU</span><div class="hx-provider-card__body"><div class="hx-provider-card__name">Custom endpoint</div><div class="hx-provider-card__env">CUSTOM_OPENAI_BASE_URL · CUSTOM_OPENAI_API_KEY (optional)</div><div class="hx-provider-card__family">OpenAI-compatible</div></div><span class="hx-status hx-status--local"><span class="hx-status__dot"></span>Self-hosted</span></li></ul>
+    <p class="hx-note">Keys live in server environment variables and never reach the browser. Set the variable on the server, then reload.</p>
+  </section>
+  <section class="hx-section">
+    <div class="hx-section__head"><h3 class="hx-section__title">Model</h3></div>
+    <div class="hx-rows">
+      <label class="hx-field-label"><span>Model</span>
+        <select class="hx-select">
+          <optgroup label="xAI"><option selected>grok-4.5 · $2/$6 per 1M</option></optgroup>
+          <optgroup label="Anthropic (not set up)"><option>claude-sonnet-5-5 · $2/$10 per 1M</option></optgroup>
+          <optgroup label="Custom endpoint"><option>llama3.1:70b · pricing not set</option></optgroup>
+        </select>
+      </label>
+      <div class="demo-end">
+        <label class="hx-field-label"><span>Model id at xAI</span><input class="hx-input hx-input--mono" value="grok-4.5" spellcheck="false"></label>
+        <button class="hx-btn hx-btn--ghost">Load models</button>
+      </div>
+      <p class="demo-muted">Price for <span class="hx-mono" style="color:var(--color-ink)">grok-4.5</span>: list price</p>
+      <div class="demo-grid3">
+        <label class="hx-field-label"><span>Input $/1M</span><input class="hx-input hx-input--mono" value="2"></label>
+        <label class="hx-field-label"><span>Output $/1M</span><input class="hx-input hx-input--mono" value="6"></label>
+        <label class="hx-field-label"><span>Cached $/1M</span><input class="hx-input hx-input--mono" placeholder="= input"></label>
+      </div>
+      <div class="hx-row-wrap"><button class="hx-btn hx-btn--ghost hx-btn--compact">Save price</button></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

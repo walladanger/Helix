@@ -11,7 +11,7 @@
     <mxCell id="helix" value="&lt;b&gt;Helix&lt;/b&gt;&lt;br&gt;Windows-style LLM observability desktop&lt;br&gt;&lt;i&gt;TanStack Start · React 19 · Vite&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;arcSize=12;shadow=1;fontSize=13;" vertex="1" parent="1">
       <mxGeometry x="480" y="180" width="320" height="170" as="geometry" />
     </mxCell>
-    <mxCell id="xai" value="&lt;b&gt;xAI API&lt;/b&gt;&lt;br&gt;api.x.ai /v1/chat/completions&lt;br&gt;Grok 4.5 / 4.7 (SSE streaming)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;shadow=1;" vertex="1" parent="1">
+    <mxCell id="xai" value="&lt;b&gt;LLM Provider APIs&lt;/b&gt;&lt;br&gt;xAI · OpenAI · Anthropic · Gemini&lt;br&gt;OpenAI-compatible (Ollama, vLLM, LM Studio)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;shadow=1;" vertex="1" parent="1">
       <mxGeometry x="1080" y="120" width="280" height="90" as="geometry" />
     </mxCell>
     <mxCell id="host" value="&lt;b&gt;Host Browser APIs&lt;/b&gt;&lt;br&gt;WebGPU adapter info · performance.memory&lt;br&gt;hardwareConcurrency" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;shadow=1;" vertex="1" parent="1">
@@ -29,7 +29,7 @@
     <mxCell id="e1" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#6c8ebf;strokeWidth=2;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="user" target="helix">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
-    <mxCell id="e2" value="XAI_API_KEY (server-side) chat completions (SSE)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#82b366;strokeWidth=2;exitX=1;exitY=0.3;entryX=0;entryY=0.5;" edge="1" parent="1" source="helix" target="xai">
+    <mxCell id="e2" value="Provider API keys (server-side env) · chat completions (SSE)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#82b366;strokeWidth=2;exitX=1;exitY=0.3;entryX=0;entryY=0.5;" edge="1" parent="1" source="helix" target="xai">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
     <mxCell id="e3" value="metrics sampling" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#82b366;strokeWidth=2;exitX=1;exitY=0.75;entryX=0;entryY=0.5;" edge="1" parent="1" source="helix" target="host">

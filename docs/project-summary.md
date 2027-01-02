@@ -7,13 +7,13 @@ audience: Engineering Team, Architects, Stakeholders
 
 # Executive Summary
 
-Helix is a Windows-style desktop experience, built as a web app, for measuring how large language models behave in production: how fast they answer (TTFT, TPOT, tokens/sec), how much memory and hardware they need (KV cache, VRAM, SM utilization), how good their answers are (MMLU, GSM8K, HumanEval, RAG slices), and what they cost in dollars, watts, and carbon. The app runs entirely in the browser on top of TanStack Start and React 19, proxies live Grok probes through a single server route to the xAI API, and keeps all user state in localStorage via zustand persistence. It presents seven windows on a virtual desktop: a Dashboard landing page, Telemetry, Bench Lab, Eval Suite, Hardware, Cost Ledger, and Settings, plus a Recycle Bin. The visual language, "Helix Aurora," layers a cyan-to-violet-to-pink brand ramp over the dark mica surfaces via design tokens in `src/styles.css` (aurora gradients, glow shadows, gradient text). The deployment target is Vercel, with CI in GitHub Actions.
+Helix is a Windows-style desktop experience, built as a web app, for measuring how large language models behave in production: how fast they answer (TTFT, TPOT, tokens/sec), how much memory and hardware they need (KV cache, VRAM, SM utilization), how good their answers are (MMLU, GSM8K, HumanEval, RAG slices), and what they cost in dollars, watts, and carbon. The app runs entirely in the browser on top of TanStack Start and React 19, proxies live probes through a single server route to any configured provider — xAI, OpenAI, Anthropic, Gemini, or any OpenAI-compatible endpoint (OpenRouter, Groq, Ollama, vLLM, LM Studio) — and keeps all user state in localStorage via zustand persistence. It presents seven windows on a virtual desktop: a Dashboard landing page, Telemetry, Bench Lab, Eval Suite, Hardware, Cost Ledger, and Settings, plus a Recycle Bin. The visual language, "Helix Aurora," layers a cyan-to-violet-to-pink brand ramp over the mica surfaces via design tokens in `src/styles.css` (aurora gradients, glow shadows, gradient text), alongside the built-in Light/Dark theme system (`src/lib/theme.ts`, `use-theme-sync.ts`). The deployment target is Vercel, with CI in GitHub Actions.
 
 # Architecture Overview
 
 ![High-Level Architecture](diagrams/high-level-architecture.drawio.png)
 
-Helix follows a client-heavy architecture. The browser hosts the entire desktop shell (wallpaper, taskbar, window manager, start menu) and all application logic. The only server surface is `POST /api/bench` in `src/routes/api/bench.ts`, which holds the `XAI_API_KEY` server-side and streams Grok chat completions back to the client as SSE. Hardware telemetry is sampled client-side from host browser APIs (WebGPU adapter info, `performance.memory`, `navigator.hardwareConcurrency`) by `src/lib/host-metrics.ts`. Settings, the last 40 benchmark runs, and quality scores persist to localStorage under the `helix-desk-v1` zustand key.
+Helix follows a client-heavy architecture. The browser hosts the entire desktop shell (wallpaper, taskbar, window manager, start menu) and all application logic. The main server surface is `POST /api/bench` in `src/routes/api/bench.ts`: it reads provider API keys from server environment variables via the server-only registry (`src/lib/llm/registry.ts`), routes each request to its family adapter (`openai-compatible.ts`, `anthropic.ts`, `gemini.ts`), and streams chat completions back to the client as SSE. The provider catalog (`src/lib/providers.ts`) is pure browser-safe data naming env vars, never their values. Hardware telemetry is sampled client-side from host browser APIs (WebGPU adapter info, `performance.memory`, `navigator.hardwareConcurrency`) by `src/lib/host-metrics.ts`. Settings, the last 40 benchmark runs, and quality scores persist to localStorage under the `helix-desk-v1` zustand key.
 
 **Key decision:** no database is required for the core product. Auth scaffolding (Better Auth, Postgres, PGLite dialect) exists under `src/lib/auth/` and `migrations/` for the Grok platform gate but is not required for local operation.
 
@@ -26,8 +26,8 @@ A probe flows through seven steps:
 1. **User action** — the Quick probe button in Telemetry (`src/components/apps/Telemetry.tsx`) or a custom prompt in Bench Lab (`Bench.tsx`) starts a run.
 2. **Client runner** — `runBench()` in `src/lib/llm/client-bench.ts` POSTs the prompt to `/api/bench` and consumes the response stream.
 3. **Server validation** — the route enforces a 1–4000 character prompt and clamps `maxTokens` to 16–256.
-4. **xAI call** — `xaiChat()` in `src/lib/llm/xai.ts` calls `api.x.ai/v1/chat/completions` with `stream: true` and `stream_options.include_usage`; a 404 on `grok-4.5` transparently retries `grok-4.7`.
-5. **Measurement** — the server timestamps the first token (TTFT), records inter-token gaps (TPOT), derives output and prompt tokens/sec, parses usage via `parseUsage()` (falling back to word-count heuristics), and computes cost from the model price table. It re-emits `start`, `token`, `done`, and `error` events as its own SSE stream.
+4. **Provider call** — `streamChat()` in `src/lib/llm/registry.ts` dispatches to the provider family's adapter (one OpenAI-compatible adapter covers xAI, OpenAI, OpenRouter, Groq, and custom endpoints; Anthropic and Gemini use their native APIs) and normalises responses into `ChatEvent`s.
+5. **Measurement** — the server timestamps the first token (TTFT), records inter-token gaps (TPOT), derives output and prompt tokens/sec, parses usage via `src/lib/llm/usage.ts` (falling back to word-count heuristics), and computes cost from the model price table (`src/lib/models.ts`). It re-emits `start`, `token`, `done`, and `error` events as its own SSE stream.
 6. **State** — `pushRun(metrics)` stores the run in the zustand history (capped at 40) and posts a taskbar notice.
 7. **Presentation** — Telemetry charts (recharts), the Cost Ledger, and the tray flyout readout all consume the same history; the store persists it to localStorage.
 
@@ -67,9 +67,16 @@ A probe flows through seven steps:
 | `hardware.ts` | Pure functions: `kvCacheBytes`, `peakVramBytes`, `kvFragmentation`, `smEfficiency`, `energyKwh`, `carbonG` |
 | `evals.ts` | Eval item banks and RAG corpus plus scoring helpers (`retrieveDocs`, `contextPrecision`, `faithfulness`, `answerRelevance`) |
 | `host-metrics.ts` | `sampleHost()` — WebGPU adapter name, JS heap, cores, device memory |
-| `llm/xai.ts` | `xaiChat`, `iterateSse`, `parseUsage` — the only code that touches the xAI API |
+| `providers.ts` | Browser-safe provider catalog: ids, families, env var names (never values) |
+| `llm/registry.ts` | Server-only registry — reads keys from env, dispatches to family adapters |
+| `llm/chat.ts` | `ChatRequest`/`ChatEvent`/`ProviderError` shared contract |
+| `llm/openai-compatible.ts`, `llm/anthropic.ts`, `llm/gemini.ts` | Family adapters streaming normalised events |
+| `llm/usage.ts`, `llm/sse.ts` | Usage parsing and SSE helpers |
+| `llm/eval-scoring.ts` | Testable eval scoring helpers |
 | `llm/client-bench.ts` | `runBench()` — client-side stream consumer that produces `BenchMetrics` |
 | `llm/eval.ts` | Server-fn eval runner used by the Eval Suite |
+| `runtimes/` | Local runtime catalog and probe scaffolding (llama.cpp packaging, desktop launch) |
+| `theme.ts`, `use-theme-sync.ts` | Light/Dark resolution, boot script, theme-color sync |
 
 # API Contracts
 
@@ -81,7 +88,8 @@ Request JSON:
 |---|---|---|
 | `prompt` | string | 1–4000 characters after trim |
 | `maxTokens` | number | clamped to 16–256, default 96 |
-| `model` | string | must be a known `ModelId`, else `grok-4.5` |
+| `provider` | string | must be a known `ProviderId`, else the default model's provider |
+| `model` | string | must be a known model id for the provider, else the default model |
 
 Response: `text/event-stream` of JSON `data:` events.
 
@@ -92,7 +100,7 @@ Response: `text/event-stream` of JSON `data:` events.
 | `done` | `metrics`: model, ttftMs, tpotMs, outputTps, promptTps, totalMs, promptTokens, completionTokens, cachedTokens, cacheHitPct, costUsd, entropyBpc, outputText, promptChars |
 | `error` | `error` message |
 
-Errors: 400 on invalid JSON or prompt length; 503 when `XAI_API_KEY` is absent.
+Errors: 400 on invalid JSON or prompt length; provider errors surface their own status (e.g. 401 for a rejected key) or 502 on upstream failure.
 
 ## `BenchMetrics` (client type, `src/lib/types.ts`)
 
@@ -104,7 +112,7 @@ The `done` event payload plus `id` (UUID) and `at` (timestamp). The store keeps 
 - **Build:** `npm run build` runs Vite build then `npm run db:migrate` (auth migrations, optional at runtime).
 - **Deploy target:** Vercel (`.vercel/` config present). The platform injects environment; never commit `.env`.
 - **CI:** GitHub Actions workflows in `.github/workflows/` — `main.yml`, `webpack.yml`, `npm-publish-github-packages.yml`.
-- **Secrets:** `XAI_API_KEY` is read only server-side in `xaiChat()`; without it the bench route returns 503 and the UI shows "AI is not available".
+- **Secrets:** provider API keys (`XAI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `CUSTOM_OPENAI_API_KEY`) are read only inside `src/lib/llm/registry.ts` on the server; the UI only learns whether each provider is configured.
 
 # Extension Patterns
 
@@ -121,8 +129,8 @@ The `done` event payload plus `id` (UUID) and `at` (timestamp). The store keeps 
 
 # Rules & Anti-Patterns
 
-- Keep `XAI_API_KEY` server-side only; never reference it in client code or commit it.
-- All LLM access goes through `src/lib/llm/xai.ts`; do not call `api.x.ai` elsewhere.
+- Keep provider API keys server-side only; never reference them in client code or commit them. The browser-safe catalog (`providers.ts`) may name env vars but never values.
+- All LLM access goes through `src/lib/llm/registry.ts` and its family adapters; do not call provider APIs elsewhere.
 - Hardware and energy numbers are estimates from `SERVING_ARCH` and TDP — label them as estimates in UI copy.
 - Window state (position, z-order) is ephemeral; only settings, history, and quality persist (`partialize` in `store.ts`).
 - Do not strip or hide platform branding injectors (`grokPwaPlugin`, `PreviewHostBridge`) — these are platform chrome.
@@ -154,7 +162,9 @@ Helix/
 │   │   ├── desktop/          # Desktop, Window, Taskbar, StartMenu, HelixMark, apps-meta
 │   │   └── ui/               # Button and primitives
 │   ├── lib/
-│   │   ├── llm/              # xai.ts, client-bench.ts, eval.ts
+│   │   ├── llm/              # registry.ts, chat.ts, adapters, usage.ts, client-bench.ts, eval.ts
+│   │   ├── providers.ts      # provider catalog (browser-safe)
+│   │   ├── runtimes/         # local runtime catalog + probe scaffolding
 │   │   ├── auth/             # Better Auth gate integration
 │   │   ├── app-data/         # Connector readiness helpers
 │   │   ├── multiplayer/      # P2P room scaffolding

@@ -14,7 +14,7 @@
     <mxCell id="server" value="&lt;b&gt;3 · /api/bench server route&lt;/b&gt;&lt;br&gt;Validates prompt (1-4000 chars) · maxTokens max 256&lt;br&gt;&lt;i&gt;src/routes/api/bench.ts&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;arcSize=12;shadow=1;" vertex="1" parent="1">
       <mxGeometry x="380" y="360" width="420" height="80" as="geometry" />
     </mxCell>
-    <mxCell id="xai" value="&lt;b&gt;4 · xaiChat()&lt;/b&gt;&lt;br&gt;api.x.ai/v1/chat/completions · stream: true&lt;br&gt;iterates SSE chunks via iterateSse()&lt;br&gt;&lt;i&gt;src/lib/llm/xai.ts&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;arcSize=12;shadow=1;" vertex="1" parent="1">
+    <mxCell id="xai" value="&lt;b&gt;4 · streamChat()&lt;/b&gt;&lt;br&gt;provider family adapter (OpenAI-compatible · Anthropic · Gemini)&lt;br&gt;normalized SSE ChatEvents&lt;br&gt;&lt;i&gt;src/lib/llm/registry.ts&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;arcSize=12;shadow=1;" vertex="1" parent="1">
       <mxGeometry x="380" y="500" width="420" height="100" as="geometry" />
     </mxCell>
     <mxCell id="measure" value="&lt;b&gt;5 · Measure &amp; relay&lt;/b&gt;&lt;br&gt;TTFT · inter-token gaps (TPOT) · tokens/s&lt;br&gt;parseUsage() → cost, cache hit, entropy&lt;br&gt;re-emits token / done events as SSE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;arcSize=12;shadow=1;" vertex="1" parent="1">
@@ -26,7 +26,7 @@
     <mxCell id="views" value="&lt;b&gt;7 · Surface results&lt;/b&gt;&lt;br&gt;Telemetry charts · Cost Ledger · tray t/s readout&lt;br&gt;persisted to localStorage (helix-desk-v1)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;arcSize=12;shadow=1;" vertex="1" parent="1">
       <mxGeometry x="380" y="960" width="420" height="80" as="geometry" />
     </mxCell>
-    <mxCell id="err" value="XAI_API_KEY missing → 503&#10;&quot;AI is not available&quot;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;shadow=1;" vertex="1" parent="1">
+    <mxCell id="err" value="Provider not configured or key rejected&#10;ProviderError status surfaced" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;shadow=1;" vertex="1" parent="1">
       <mxGeometry x="940" y="510" width="260" height="80" as="geometry" />
     </mxCell>
     <mxCell id="f1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#6c8ebf;strokeWidth=2;" edge="1" parent="1" source="ui" target="client"><mxGeometry relative="1" as="geometry" /></mxCell>

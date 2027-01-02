@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../../../packages/helix-css/tokens.css">
+<link rel="stylesheet" href="../../../../packages/helix-css/helix.css">
+<meta charset="utf-8">
+<title>Tile — Helix</title>
+<style>
+
+</style>
+</head>
+<body>
+<div class="hx-pane">
+  <div class="hx-grid-4" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div class="hx-tile"><div class="hx-tile__label">TTFT</div><div class="hx-tile__value hx-tone-ok">412 ms</div><div class="hx-tile__hint">Request → first token</div></div>
+    <div class="hx-tile"><div class="hx-tile__label">Output</div><div class="hx-tile__value">53.4 t/s</div><div class="hx-tile__hint">Generation throughput</div></div>
+    <div class="hx-tile"><div class="hx-tile__label">TPOT</div><div class="hx-tile__value hx-tone-warn">18.7 ms</div><div class="hx-tile__hint">Avg. inter-token time</div></div>
+    <div class="hx-tile"><div class="hx-tile__label">Cache hit</div><div class="hx-tile__value">—</div><div class="hx-tile__hint">Not reported by provider</div></div>
+    <div class="hx-tile"><div class="hx-tile__label">Peak VRAM</div><div class="hx-tile__value hx-tone-bad">108 GB</div><div class="hx-tile__hint">budget 80 GB</div></div>
+    <div class="hx-tile"><div class="hx-tile__label">Last cost</div><div class="hx-tile__value">$0.0004</div><div class="hx-tile__hint">512+80 tok</div></div>
+    <div class="hx-tile"><div class="hx-tile__label">MMLU</div><div class="hx-tile__value">83%</div><div class="hx-tile__hint">General knowledge</div></div>
+    <div class="hx-tile"><div class="hx-tile__label">Draw</div><div class="hx-tile__value">286 W</div><div class="hx-tile__hint">700 W TDP × util</div></div>
+  </div>
+</div>
+</body>
+</html>

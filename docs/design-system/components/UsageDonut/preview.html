@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../../../packages/helix-css/tokens.css">
+<link rel="stylesheet" href="../../../../packages/helix-css/helix.css">
+<meta charset="utf-8">
+<title>UsageDonut — Helix</title>
+<style>
+.demo { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; padding: 16px; background: var(--color-dusk); }
+.demo__col { display: flex; flex-direction: column; gap: 12px; }
+.demo__tray { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px; border-radius: var(--radius-sm); background: var(--color-taskbar); box-shadow: var(--shadow-window); color: var(--color-ink); font: 400 12px/16px var(--font-mono); }
+.demo__flyout { width: 352px; box-sizing: border-box; padding: 16px; border-radius: var(--radius-md); background: var(--color-mica); box-shadow: var(--shadow-window); }
+</style>
+</head>
+<body>
+<div class="demo">
+  <div class="demo__col">
+    <section class="hx-usage-widget" aria-label="Provider usage"><div class="hx-usage-widget__head"><h2 class="hx-usage-widget__title">Provider usage</h2><span class="hx-usage-widget__sub">tokens, this device</span></div><div class="hx-usage" role="group" aria-label="Provider usage"><div class="hx-usage__ring" role="img" aria-label="Provider usage by tokens: OpenAI-compatible 58%, Anthropic 29%, Google Gemini 13%."><svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true"><circle class="hx-usage__track" cx="44" cy="44" r="38" stroke-width="12"/><circle class="hx-usage__arc" cx="44" cy="44" r="38" stroke-width="12" stroke="var(--color-series-1)" stroke-dasharray="136.48 102.28" stroke-dashoffset="0.00"/><circle class="hx-usage__arc" cx="44" cy="44" r="38" stroke-width="12" stroke="var(--color-series-2)" stroke-dasharray="67.24 171.52" stroke-dashoffset="-138.48"/><circle class="hx-usage__arc" cx="44" cy="44" r="38" stroke-width="12" stroke="var(--color-series-3)" stroke-dasharray="29.04 209.72" stroke-dashoffset="-207.72"/></svg><div class="hx-usage__center"><span class="hx-usage__total">48K</span><span class="hx-usage__unit">tokens</span></div></div><ul class="hx-usage__legend"><li class="hx-usage__item"><span class="hx-usage__swatch" style="background:var(--color-series-1)"></span><span class="hx-usage__label">OpenAI-compatible</span><span class="hx-usage__pct">58%</span></li><li class="hx-usage__item"><span class="hx-usage__swatch" style="background:var(--color-series-2)"></span><span class="hx-usage__label">Anthropic</span><span class="hx-usage__pct">29%</span></li><li class="hx-usage__item"><span class="hx-usage__swatch" style="background:var(--color-series-3)"></span><span class="hx-usage__label">Google Gemini</span><span class="hx-usage__pct">13%</span></li></ul></div><p class="hx-usage__foot">31 calls · $0.0412+</p></section>
+    <section class="hx-usage-widget" aria-label="Provider usage"><div class="hx-usage-widget__head"><h2 class="hx-usage-widget__title">Provider usage</h2><span class="hx-usage-widget__sub">tokens, this device</span></div><div class="hx-usage" role="group" aria-label="Provider usage"><div class="hx-usage__ring" role="img" aria-label="Provider usage: no calls yet."><svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true"><circle class="hx-usage__track" cx="44" cy="44" r="38" stroke-width="12"/></svg><div class="hx-usage__center"><span class="hx-usage__total">0</span><span class="hx-usage__unit">tokens</span></div></div><ul class="hx-usage__legend"><li class="hx-usage__item"><span class="hx-usage__swatch" style="background:var(--color-series-1)"></span><span class="hx-usage__label">OpenAI-compatible</span><span class="hx-usage__pct">0%</span></li><li class="hx-usage__item"><span class="hx-usage__swatch" style="background:var(--color-series-2)"></span><span class="hx-usage__label">Anthropic</span><span class="hx-usage__pct">0%</span></li><li class="hx-usage__item"><span class="hx-usage__swatch" style="background:var(--color-series-3)"></span><span class="hx-usage__label">Google Gemini</span><span class="hx-usage__pct">0%</span></li></ul></div><p class="hx-usage__foot">0 calls · spend —</p></section>
+  </div>
+  <div class="demo__col">
+    <span class="demo__tray"><span class="hx-usage-ring" role="img" aria-label="Provider usage by tokens: OpenAI-compatible 58%, Anthropic 29%, Google Gemini 13%."><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle class="hx-usage__track" cx="11" cy="11" r="9" stroke-width="4"/><circle class="hx-usage__arc" cx="11" cy="11" r="9" stroke-width="4" stroke="var(--color-series-1)" stroke-dasharray="31.30 25.25" stroke-dashoffset="0.00"/><circle class="hx-usage__arc" cx="11" cy="11" r="9" stroke-width="4" stroke="var(--color-series-2)" stroke-dasharray="14.90 41.65" stroke-dashoffset="-32.80"/><circle class="hx-usage__arc" cx="11" cy="11" r="9" stroke-width="4" stroke="var(--color-series-3)" stroke-dasharray="5.85 50.70" stroke-dashoffset="-49.20"/></svg></span><span>48K</span></span>
+    <div class="demo__flyout"><table class="hx-usage-table"><thead><tr><th>Family</th><th>Calls</th><th>Tokens</th><th>Spend</th></tr></thead><tbody><tr><td>OpenAI-compatible</td><td>18</td><td>28K</td><td>$0.0412+</td></tr><tr><td>Anthropic</td><td>9</td><td>14K</td><td>pricing not set</td></tr><tr><td>Google Gemini</td><td>4</td><td>6.2K</td><td>—</td></tr></tbody></table></div>
+  </div>
+</div>
+</body>
+</html>

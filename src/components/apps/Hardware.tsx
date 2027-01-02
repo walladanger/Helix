@@ -24,7 +24,7 @@ import { Bar, Note, Section, Tile } from "./shared";
 const TICK = { fill: "var(--color-muted)", fontSize: 11 };
 const TIP = {
   background: "var(--color-mica)",
-  border: "1px solid rgb(255 255 255 / 0.1)",
+  border: "1px solid var(--color-hairline)",
   borderRadius: 8,
   fontSize: 12,
 };
@@ -101,7 +101,7 @@ export function HardwareApp() {
         <div className="h-44 rounded-md bg-ink/5 p-2">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={series} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-              <CartesianGrid stroke="rgb(243 244 246 / 0.06)" vertical={false} />
+              <CartesianGrid stroke="var(--color-chart-grid)" vertical={false} />
               <XAxis dataKey="k" tick={TICK} unit="k" />
               <YAxis tick={TICK} unit=" GB" width={48} />
               <Tooltip contentStyle={TIP} />

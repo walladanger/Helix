@@ -71,7 +71,7 @@
     <mxCell id="xbench" value="llm/client-bench.ts&#10;runBench()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;shadow=1;" vertex="1" parent="1">
       <mxGeometry x="1150" y="500" width="220" height="70" as="geometry" />
     </mxCell>
-    <mxCell id="xaifn" value="llm/xai.ts&#10;xaiChat · iterateSse · parseUsage" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;shadow=1;" vertex="1" parent="1">
+    <mxCell id="xaifn" value="llm/registry.ts + adapters&#10;streamChat · usage · sse" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;shadow=1;" vertex="1" parent="1">
       <mxGeometry x="870" y="620" width="220" height="70" as="geometry" />
     </mxCell>
     <mxCell id="evalsrv" value="llm/eval.ts&#10;server-fn eval runner" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;shadow=1;" vertex="1" parent="1">

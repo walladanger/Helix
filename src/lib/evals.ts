@@ -150,8 +150,8 @@ export const RAG_DOCS = [
   {
     id: "d4",
     title: "Pricing",
-    text: "Grok 4.5 API pricing is $2.00 per million input tokens and $6.00 per million output tokens below 200k prompt tokens. Cached input is $0.50 per million.",
-    tags: ["price", "grok", "tokens", "cached"],
+    text: "The Helix reference model is priced at $2.00 per million input tokens and $6.00 per million output tokens below 200k prompt tokens. Cached input is $0.50 per million.",
+    tags: ["price", "reference", "tokens", "cached", "input"],
   },
   {
     id: "d5",
@@ -168,7 +168,7 @@ export const RAG_DOCS = [
 ] as const;
 
 export const RAG_QUERY =
-  "What is TTFT, and what does Helix charge for Grok input tokens?";
+  "What is TTFT, and what does Helix charge for reference-model input tokens?";
 
 export const RAG_RELEVANT = new Set(["d2", "d4"]);
 

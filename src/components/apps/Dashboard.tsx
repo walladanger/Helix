@@ -49,7 +49,7 @@ export function DashboardApp() {
   const runs = history.length;
   const avgTps = runs ? history.reduce((a, r) => a + r.outputTps, 0) / runs : null;
   const avgTtft = runs ? history.reduce((a, r) => a + r.ttftMs, 0) / runs : null;
-  const totalCost = history.reduce((a, r) => a + r.costUsd, 0);
+  const totalCost = history.reduce((a, r) => a + (r.costUsd ?? 0), 0);
   const totalOut = history.reduce((a, r) => a + r.completionTokens, 0);
 
   const chart = [...history]

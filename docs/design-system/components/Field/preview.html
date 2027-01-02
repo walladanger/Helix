@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="../../../../packages/helix-css/tokens.css">
+<link rel="stylesheet" href="../../../../packages/helix-css/helix.css">
+<meta charset="utf-8">
+<title>Field — Helix</title>
+<style>
+
+</style>
+</head>
+<body>
+<div class="hx-pane hx-stack">
+  <label class="hx-field-label"><span>Electricity ($/kWh)</span><input class="hx-input hx-input--mono" type="number" step="0.01" value="0.12"></label>
+  <label class="hx-field-label hx-field-label--sm" style="color:var(--color-muted)"><span>Prompt</span><textarea class="hx-textarea" rows="3">In two short sentences, define time-to-first-token and time-per-output-token for large language models.</textarea></label>
+  <label class="hx-field-label" style="font-size:12px;line-height:16px"><span style="display:flex;justify-content:space-between"><span>Context length</span><span class="hx-mono" style="color:var(--color-ink)">8,192 tok</span></span><input class="hx-range" type="range" min="1" max="128" value="8"></label>
+  <label class="hx-search"><svg class="hx-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg><input placeholder="Search apps"></label>
+</div>
+</body>
+</html>

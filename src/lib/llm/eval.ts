@@ -9,19 +9,35 @@ import {
   RAG_QUERY,
   retrieveDocs,
 } from "../evals";
-import { isModelId, type ModelId } from "../models";
+import {
+  costUsd,
+  DEFAULT_MODEL,
+  isValidModelId,
+  isValidPrice,
+  resolvePrice,
+  type ModelPrice,
+  type TokenUsage,
+} from "../models";
+import { isProviderId, type ProviderId } from "../providers";
+import { entropy, extractFn, lastNumber, letterOf, runTests } from "./eval-scoring.ts";
+
+export type EvalSuiteId = "mmlu" | "gsm8k" | "humaneval" | "rag";
 
 export type EvalResult =
   | { ok: false; error: string }
   | {
       ok: true;
-      suite: "mmlu" | "gsm8k" | "humaneval" | "rag";
-      model: ModelId;
+      suite: EvalSuiteId;
+      provider: ProviderId;
+      /** The model that served the run (a fallback can change it). */
+      model: string;
       passed: number;
       total: number;
       score: number;
       notes: string[];
-      costUsd: number;
+      /** Null when no price is known for the model. */
+      costUsd: number | null;
+      tokens: { input: number; output: number };
       entropyBpc: number | null;
       extra?: {
         contextPrecision: number;
@@ -31,95 +47,62 @@ export type EvalResult =
       };
     };
 
-async function complete(model: string, prompt: string, maxTokens: number) {
-  const { parseUsage, xaiChat } = await import("./xai");
-  const started = await xaiChat({
-    model,
-    messages: [
-      {
-        role: "system",
-        content:
-          "Follow the user format exactly. No preamble, no markdown fences unless asked for code only.",
-      },
-      { role: "user", content: prompt },
-    ],
-    maxTokens,
-  });
-  if (!started.ok) return started;
-  const body = (await started.res.json()) as {
-    choices?: { message?: { content?: string } }[];
-    usage?: Parameters<typeof parseUsage>[0];
-  };
-  const text = body.choices?.[0]?.message?.content ?? "";
-  const usage = parseUsage(body.usage, started.model);
-  return { ok: true as const, text, usage, model: started.model };
-}
+type Target = { provider: ProviderId; model: string; price: ModelPrice | null };
 
-function letterOf(text: string) {
-  const m = text.trim().match(/^[A-D]/i);
-  return m ? m[0].toUpperCase() : "";
-}
-
-function lastNumber(text: string) {
-  const matches = text.replace(/,/g, "").match(/-?\d+(\.\d+)?/g);
-  return matches ? Number(matches[matches.length - 1]) : NaN;
-}
-
-function extractFn(text: string, name: string) {
-  const cleaned = text.replace(/```(?:javascript|js)?/gi, "").replace(/```/g, "").trim();
-  const start = cleaned.indexOf(`function ${name}`);
-  const arrow = cleaned.indexOf(`${name} =`);
-  const constn = cleaned.indexOf(`const ${name}`);
-  let src = cleaned;
-  const idx = [start, constn, arrow].filter((n) => n >= 0);
-  if (idx.length) src = cleaned.slice(Math.min(...idx));
-  if (/fetch|import|require|process|globalThis|window|eval|Function/.test(src)) return null;
-  return src;
-}
-
-function runTests(src: string, name: string, tests: { args: unknown[]; expect: unknown }[]) {
+async function complete(target: Target, prompt: string, maxTokens: number) {
+  const { completeChat } = await import("./registry.ts");
+  const { ProviderError } = await import("./chat.ts");
   try {
-    const fn = new Function(`${src}; return ${name};`)();
-    if (typeof fn !== "function") return { passed: 0, notes: [`${name} is not a function`] };
-    let passed = 0;
-    const notes: string[] = [];
-    for (const t of tests) {
-      const got = fn(...t.args);
-      if (Object.is(got, t.expect)) passed += 1;
-      else
-        notes.push(
-          `${name}(${JSON.stringify(t.args)}) → ${JSON.stringify(got)}, expected ${JSON.stringify(t.expect)}`,
-        );
-    }
-    return { passed, notes };
+    const res = await completeChat({
+      provider: target.provider,
+      model: target.model,
+      system:
+        "Follow the user format exactly. No preamble, no markdown fences unless asked for code only.",
+      prompt,
+      maxTokens,
+    });
+    return { ok: true as const, text: res.text, usage: res.usage, model: res.model };
   } catch (err) {
-    return { passed: 0, notes: [`${name} threw: ${err instanceof Error ? err.message : "error"}`] };
+    return {
+      ok: false as const,
+      error: err instanceof ProviderError ? err.message : "The provider request failed",
+    };
   }
 }
 
-function entropy(text: string) {
-  if (text.length < 8) return null;
-  const freq = new Map<string, number>();
-  for (const ch of text) freq.set(ch, (freq.get(ch) ?? 0) + 1);
-  let h = 0;
-  for (const c of freq.values()) {
-    const p = c / text.length;
-    h -= p * Math.log2(p);
+function tally(usages: TokenUsage[], price: ModelPrice | null) {
+  let cost: number | null = 0;
+  let input = 0;
+  let output = 0;
+  for (const u of usages) {
+    input += u.inputTokens;
+    output += u.outputTokens;
+    const c = costUsd(u, price);
+    cost = c == null || cost == null ? null : cost + c;
   }
-  return h;
+  return { costUsd: cost, tokens: { input, output } };
 }
 
 export const runEvalSuite = createServerFn({ method: "POST" })
-  .validator((input: { suite: "mmlu" | "gsm8k" | "humaneval" | "rag"; model: string }) => input)
+  .validator(
+    (input: { suite: EvalSuiteId; provider: ProviderId; model: string; price?: ModelPrice | null }) =>
+      input,
+  )
   .handler(async ({ data }): Promise<EvalResult> => {
-    const model = isModelId(data.model) ? data.model : "grok-4.5";
+    const provider = isProviderId(data.provider) ? data.provider : DEFAULT_MODEL.provider;
+    const modelId = isValidModelId(data.model) ? data.model : DEFAULT_MODEL.model;
+    const target: Target = {
+      provider,
+      model: modelId,
+      price: isValidPrice(data.price) ? data.price : resolvePrice({ provider, model: modelId }),
+    };
     if (data.suite === "mmlu") {
       const prompt = MMLU_ITEMS.map(
         (q, i) =>
           `${i + 1}. (${q.subject}) ${q.question}\nA. ${q.choices[0]}\nB. ${q.choices[1]}\nC. ${q.choices[2]}\nD. ${q.choices[3]}`,
       ).join("\n\n");
       const res = await complete(
-        model,
+        target,
         `Answer each multiple-choice question with the letter only, one per line as "1. X".\n\n${prompt}`,
         80,
       );
@@ -135,19 +118,20 @@ export const runEvalSuite = createServerFn({ method: "POST" })
       return {
         ok: true,
         suite: "mmlu",
+        provider,
         model: res.model,
         passed,
         total: MMLU_ITEMS.length,
         score: passed / MMLU_ITEMS.length,
         notes,
-        costUsd: res.usage.costUsd,
+        ...tally([res.usage], target.price),
         entropyBpc: entropy(res.text),
       };
     }
     if (data.suite === "gsm8k") {
       const prompt = GSM_ITEMS.map((q, i) => `${i + 1}. ${q.question}`).join("\n");
       const res = await complete(
-        model,
+        target,
         `Solve each. Reply with one line per item as "1. <number>" — the number only after the dot.\n\n${prompt}`,
         80,
       );
@@ -163,12 +147,13 @@ export const runEvalSuite = createServerFn({ method: "POST" })
       return {
         ok: true,
         suite: "gsm8k",
+        provider,
         model: res.model,
         passed,
         total: GSM_ITEMS.length,
         score: passed / GSM_ITEMS.length,
         notes,
-        costUsd: res.usage.costUsd,
+        ...tally([res.usage], target.price),
         entropyBpc: entropy(res.text),
       };
     }
@@ -176,18 +161,18 @@ export const runEvalSuite = createServerFn({ method: "POST" })
       let passed = 0;
       let total = 0;
       const notes: string[] = [];
-      let cost = 0;
-      let usedModel: ModelId = model;
+      const usages: TokenUsage[] = [];
+      let usedModel = target.model;
       let blob = "";
       for (const item of CODE_ITEMS) {
         const res = await complete(
-          model,
+          target,
           `${item.prompt}\nReturn only the function source. No markdown.`,
           120,
         );
         if (!res.ok) return res;
         usedModel = res.model;
-        cost += res.usage.costUsd;
+        usages.push(res.usage);
         blob += res.text;
         const src = extractFn(res.text, item.name);
         total += item.tests.length;
@@ -202,12 +187,13 @@ export const runEvalSuite = createServerFn({ method: "POST" })
       return {
         ok: true,
         suite: "humaneval",
+        provider,
         model: usedModel,
         passed,
         total,
         score: total ? passed / total : 0,
         notes,
-        costUsd: cost,
+        ...tally(usages, target.price),
         entropyBpc: entropy(blob),
       };
     }
@@ -217,7 +203,7 @@ export const runEvalSuite = createServerFn({ method: "POST" })
       .map((r) => `[${r.doc.id}] ${r.doc.title}: ${r.doc.text}`)
       .join("\n");
     const res = await complete(
-      model,
+      target,
       `Answer using only the context. If the context is insufficient, say you don't know.\n\nContext:\n${context}\n\nQuestion: ${RAG_QUERY}`,
       160,
     );
@@ -233,12 +219,13 @@ export const runEvalSuite = createServerFn({ method: "POST" })
     return {
       ok: true,
       suite: "rag",
+      provider,
       model: res.model,
       passed: Math.round(score * 3),
       total: 3,
       score,
       notes: [`Retrieved ${ids.join(", ")}`],
-      costUsd: res.usage.costUsd,
+      ...tally([res.usage], target.price),
       entropyBpc: entropy(res.text),
       extra,
     };
